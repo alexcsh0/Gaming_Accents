@@ -29,7 +29,7 @@ Brendon built the sheets. They are waiting on us. Nothing in `labels/` has been 
    - Don't discuss items or look at anyone else's sheet until all three are done.2. **Save as CSV, keeping the same file name, and commit it.**
 3. **Brendon:** run `python scripts/agreement.py pilot`. It prints κ for each pair and writes `labels/pilot_disagreements.csv`.
 4. **All three, together (about 1 hour):** go through every disagreement, agree on the right label, and add a rule to the guide for each one (see A2).
-   - `funny` κ ≥ 0.6: the guide is final. Start the main sheets (`labels/sheet_<name>.csv`, about 1,000 rows each).
+   - `funny` κ ≥ 0.6: the guide is final. Start the main sheets (`labels/sheet_<name>.csv`, about 665 rows each).
    - `funny` κ < 0.6: tighten the rules and label 30 new pilot items, then check again.
 
 **Done when:** all three pilot sheets are committed with no blank labels, the meeting has happened, κ is recorded in the guide, and the main sheets are open.
@@ -45,7 +45,7 @@ There are three tracks plus shared labelling. Each track owner also writes their
 | **A. Data & evaluation** | Brendon | Pilot, agreement, adjudication, frozen gold test set, evaluation script that builds every results table | Nothing to start. Prediction files to fill the tables. |
 | **B. THInC & theories** | Alex *or* Parmveer | THInC go/no-go, THInC predictions, per-theory analysis | Glosses from C (only for task B4) |
 | **C. Baselines & accent test** | the other one | RoBERTa, zero-shot LLM, jargon glosses, in-group and gloss analysis, error examples | Nothing to start |
-| **Labelling** | All three | ~1,000 rows each | Pilot meeting first |
+| **Labelling** | All three | ~665 rows each | Pilot meeting first |
 
 **Why the split is parallel:** detectors only need comment *text*, not labels. Tracks B and C run predictions on all 1,496 sampled items (plus HaHackathon test) right away. Track A writes the evaluation script against the file formats in §3, using dummy data until the real labels and predictions arrive. Two joins are unavoidable:
 
@@ -72,10 +72,10 @@ Agree on these once and don't change them without telling everyone. With these f
 - `jokes`, `funny`, `leagueoflegends`, `dota2`, `tf2`: from `data/final/testset.csv`
 
 **Gold test set: `data/final/testset.csv`** (one row per item; written by A5)
-`id, community, half, text, funny, ingroup, unsure, adjudicated`
+`id, community, half, text, funny, ingroup, unsure, n_labels`
 - `half`: `random`, `prescreened` or `census`, copied from `data/samples/sample.csv`
-- `unsure`: 1 if either annotator ticked it
-- `adjudicated`: 1 if the third annotator decided this item's `funny` or `ingroup` label
+- `unsure`: 1 if any annotator ticked it
+- `n_labels`: 3 for the shared items (majority of three), 1 for the rest
 
 **Predictions: `predictions/<detector>.csv`** (`detector` is `thinc`, `roberta` or `llm`)
 `testset, id, condition, score, pred`
@@ -100,7 +100,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [ ] **D1. Is r/funny a sixth test set?** It is not in the proposal, but `sample.py` already includes it. *Recommend: keep it.* Two non-gaming Reddit sets separate "Reddit style" from "gaming accent". Report it as a deviation from the proposal.
 - [ ] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
-- [ ] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
+- [x] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
+  - ✅ Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
 - [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
   - ✅ Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
 - [ ] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
@@ -145,7 +146,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [ ] **A5. Adjudicate and freeze the gold test set**
   - **Done when:**
-    - Every disagreement has been decided by the third annotator (D3).
+    - Shared items take the majority of three; all other items take their one label (D3).
     - `data/final/testset.csv` exists in the §3 format: one row per non-skipped item, no blank labels, ids matching `sample.csv`.
     - It is committed and announced as frozen. After this, it changes only with a note here saying why.
 
@@ -252,9 +253,9 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 - [ ] **L1. Pilot:** label `labels/pilot_<name>.csv` alone (50 rows, about 30 min). Don't discuss items until everyone is done.
   **Done when:** every row has `funny` and `ingroup` as 0/1, or `skip` in notes; the sheet is committed.
 - [ ] **L2. Pilot meeting:** see A2.
-- [ ] **L3. Main sheet:** label `labels/sheet_<name>.csv` (about 1,000 rows) in sittings of 150–250, following guide v1.
+- [ ] **L3. Main sheet:** label `labels/sheet_<name>.csv` (about 665 rows) in sittings of 150–250, following guide v1.
   **Done when:** no blank cells (agreement.py reports no warnings for your sheet); the sheet is committed. **Don't push a partly done main sheet.** The guide asks that nobody sees anyone else's labels until everyone has finished.
-- [ ] **L4. Adjudication:** decide the disagreements from the pairs you weren't in (D3, A5).
+- [ ] **L4. Second labels (optional, before Dec 10):** add a second label to single-label items if time allows (D3).
 
 ---
 
