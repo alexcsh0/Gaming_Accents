@@ -1,7 +1,8 @@
 """Compare filled-in labelling sheets: kappa, disagreements, merged labels.
 
 Works for the pilot (everyone labels the same items) and the main round
-(each item labelled by one pair).
+(only the 50 shared items per community are labelled by all three, so
+kappa comes from those; every other item has one label).
 
 Usage (repo root):
   python scripts/agreement.py pilot     # reads labels/pilot_*.csv
@@ -10,7 +11,7 @@ Usage (repo root):
 Outputs in labels/:
   <round>_disagreements.csv   every item where two annotators differ
   <round>_merged.csv          one row per item and pair, both labels side by side
-                              (agree columns mark the items kept for the experiments)
+                              (on shared items the majority of three decides)
 """
 
 import sys

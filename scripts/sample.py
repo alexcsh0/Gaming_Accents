@@ -6,13 +6,16 @@ Design (agreed):
     (the random half is drawn first, from the whole pool, so it is a true
     random sample; the pre-screened half comes from what is left)
   * jokes: every usable comment (296), no sampling
-  * each item is labelled by two annotators: every community is cut into
-    three chunks, and each chunk goes to a different pair
+  * 50 items per community are shared: all three annotators label them
+    (half random, half pre-screened; r/Jokes has no halves), giving kappa
+    per community and a majority label. Every other item is labelled by
+    one annotator: the rest of each community is cut into three chunks,
+    one per person
 
 Outputs:
   data/samples/sample.csv          the frozen sample: id, community, half,
-                                   chunk, annotators  (the key; annotators
-                                   should not open it)
+                                   annotators  (the key; annotators should
+                                   not open it)
   labels/sheet_<annotator>.csv     shuffled sheet with empty label columns;
                                    no half/pre-screen info
 
@@ -22,7 +25,6 @@ Re-running with the same seed reproduces the same sample exactly.
 """
 
 import argparse
-from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +38,7 @@ LABEL_DIR = Path("labels")
 SAMPLED = ["leagueoflegends", "dota2", "tf2", "funny"]
 CENSUS = ["jokes"]
 PER_HALF = 150
+SHARED = 50          # items per community labelled by all three
 SEED = 419
 
 LABEL_COLUMNS = ["funny", "ingroup", "unsure", "notes"]
@@ -91,17 +94,18 @@ def main():
     sample = pd.concat(parts, ignore_index=True)
     sample["community"] = sample["subreddit"].str.lower()
 
-    # Cut each community into three chunks; each chunk goes to one pair
-    pairs = list(combinations(args.annotators, 2))
-    sample["chunk"] = -1
-    for comm, idx in sample.groupby("community").groups.items():
-        order = rng.permutation(np.array(idx))
-        for k, part in enumerate(np.array_split(order, 3)):
-            sample.loc[part, "chunk"] = k
-    sample["annotators"] = sample["chunk"].map(lambda k: "+".join(pairs[k]))
+    # Per community: SHARED items for everyone, split evenly across halves;
+    # the rest cut into three chunks, one annotator each
+    sample["annotators"] = ""
+    for comm, g in sample.groupby("community"):
+        g = g.iloc[rng.permutation(len(g))]
+        shared = g.groupby("half").head(SHARED // g["half"].nunique()).index
+        sample.loc[shared, "annotators"] = "+".join(args.annotators)
+        for person, part in zip(args.annotators, np.array_split(g.index.drop(shared), 3)):
+            sample.loc[part, "annotators"] = person
 
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
-    key = sample[["id", "community", "half", "chunk", "annotators"]].sort_values(["community", "id"])
+    key = sample[["id", "community", "half", "annotators"]].sort_values(["community", "id"])
     key.to_csv(SAMPLE_DIR / "sample.csv", index=False)
     print(f"\nfrozen sample: {len(key)} items -> {SAMPLE_DIR / 'sample.csv'}")
 
