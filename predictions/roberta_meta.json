@@ -32,11 +32,14 @@
     "at_dev_tuned": 0.9331
   },
   "rows": {
+    "dota2/gloss": 300,
     "dota2/plain": 300,
     "funny/plain": 300,
     "hahackathon/plain": 1000,
     "jokes/plain": 296,
+    "leagueoflegends/gloss": 300,
     "leagueoflegends/plain": 300,
+    "tf2/gloss": 300,
     "tf2/plain": 300
   },
   "predicted_on": "2026-11-28",

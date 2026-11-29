@@ -18,15 +18,18 @@
     "additionalProperties": false
   },
   "rows": {
+    "dota2/gloss": 300,
     "dota2/plain": 300,
     "funny/plain": 300,
     "hahackathon/plain": 1000,
     "jokes/plain": 296,
+    "leagueoflegends/gloss": 300,
     "leagueoflegends/plain": 300,
+    "tf2/gloss": 300,
     "tf2/plain": 300
   },
   "stop_reasons": {
-    "end_turn": 2496
+    "end_turn": 3396
   },
   "refused_by_testset": {
     "dota2": 0,
@@ -38,11 +41,12 @@
   },
   "missing": 0,
   "tokens": {
-    "input": 1394383,
-    "output": 22464
+    "input": 1915067,
+    "output": 30564
   },
   "hahackathon_test_f1": 0.9607,
   "batch_ids": [
+    "msgbatch_013bhQboJqyNwizmNvD7Z8CX",
     "msgbatch_01X7npHyQrUskM4V2KAaQk8V"
   ],
   "predicted_on": "2026-11-28",
