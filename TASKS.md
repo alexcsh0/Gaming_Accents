@@ -26,7 +26,8 @@ Brendon built the sheets. They are waiting on us. Nothing in `labels/` has been 
    - `unsure`: 1 if you're genuinely torn on either label, otherwise leave it blank
    - `notes`: optional. To skip an item (it targets a real named person, isn't in English, or can't be read), write `skip` and leave both labels blank.
    - Never edit `id`, `community` or `text`, and never delete rows.
-   - Don't discuss items or look at anyone else's sheet until all three are done.2. **Save as CSV, keeping the same file name, and commit it.**
+   - Don't discuss items or look at anyone else's sheet until all three are done.
+2. **Save as CSV, keeping the same file name, and commit it.**
 3. **Brendon:** run `python scripts/agreement.py pilot`. It prints κ for each pair and writes `labels/pilot_disagreements.csv`.
 4. **All three, together (about 1 hour):** go through every disagreement, agree on the right label, and add a rule to the guide for each one (see A2).
    - `funny` κ ≥ 0.6: the guide is final. Start the main sheets (`labels/sheet_<name>.csv`, about 665 rows each).
