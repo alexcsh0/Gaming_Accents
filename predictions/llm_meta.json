@@ -1,0 +1,50 @@
+{
+  "model": "claude-sonnet-5-5",
+  "effort": "low",
+  "thinking": "adaptive (model default)",
+  "max_tokens": 2048,
+  "fallback_model": null,
+  "system_prompt": "You will be shown a short text from social media inside <text> tags. It has been lowercased and its punctuation removed (for example \"do nt\" means \"don't\" and \"i m\" means \"I'm\").\n\nDecide whether the author is trying to be funny. Judge the author's intent, not whether the text is actually funny: a bad pun is still an attempt at humour, and a funny event described in a straight way is not.\n\nCounts as trying to be funny: jokes, puns, wordplay, one-liners; sarcasm and irony; deliberate exaggeration or absurdity; teasing, banter and playful trash talk; memes, copypasta and running bits used as a joke; a joke in part of the text, even if the rest is serious.\n\nDoes not count: sincere questions, advice, complaints, news; reactions that only laugh at something else (\"lol same\", \"haha\"); plain hostility or insults with no playful framing; quoting or describing something funny without adding a joke.\n\nAnswer with funny = true if the author is trying to be funny, otherwise false.",
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "funny": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "funny"
+    ],
+    "additionalProperties": false
+  },
+  "rows": {
+    "dota2/plain": 300,
+    "funny/plain": 300,
+    "hahackathon/plain": 1000,
+    "jokes/plain": 296,
+    "leagueoflegends/plain": 300,
+    "tf2/plain": 300
+  },
+  "stop_reasons": {
+    "end_turn": 2496
+  },
+  "refused_by_testset": {
+    "dota2": 0,
+    "funny": 0,
+    "hahackathon": 0,
+    "jokes": 0,
+    "leagueoflegends": 0,
+    "tf2": 0
+  },
+  "missing": 0,
+  "tokens": {
+    "input": 1394383,
+    "output": 22464
+  },
+  "hahackathon_test_f1": 0.9607,
+  "batch_ids": [
+    "msgbatch_01X7npHyQrUskM4V2KAaQk8V"
+  ],
+  "predicted_on": "2026-11-28",
+  "sdk_version": "2.14.0"
+}

@@ -18,3 +18,4 @@ transformers==4.35.0
 google-genai
 accelerate>=0.20.1,<0.26
 pyarrow>=12,<15
+anthropic
