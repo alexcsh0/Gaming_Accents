@@ -182,28 +182,28 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 ## 7. Track C: Baselines & accent test
 
-- [ ] **C1. RoBERTa baseline**
-  - **Status (Nov 28):** mostly done (`scripts/roberta.py`, `predictions/roberta.csv`, `predictions/roberta_meta.json`).
+- [x] **C1. RoBERTa baseline**
+  - **Status (Nov 28):** done (`scripts/roberta.py`, `predictions/roberta.csv`, `predictions/roberta_meta.json`).
     - ✅ Trained on normalized HaHackathon. Best dev epoch: 1 of 4. Training took 8 min on the Mac's GPU, seed 419; all settings are in the meta file.
     - ✅ HaHackathon test F1 **0.9366** at threshold 0.5.
     - ✅ `plain` predictions for all 1,000 HaHackathon + 1,496 sample ids.
     - ⚠️ D5: uses a fixed 0.5 threshold. Tuning on dev picked 0.2, which gained +0.002 dev F1 and lost test F1. The tuned value is recorded in the meta file.
     - ✅ Compared with the THInC paper's RoBERTa benchmark: **0.943** (Table 1: humorous-class F1 on the HaHackathon test set, `roberta-large`, 10 epochs, text format not stated). Ours is 0.9366 with `roberta-base` on stripped text, 0.006 lower, which is consistent with the smaller model and the missing punctuation. The THInC ensemble itself scores 0.851. Source: arXiv 2409.01232.
-    - ⬜ `gloss` rows: re-run `python scripts/roberta.py` once C3 exists. No retraining needed.
+    - ✅ `gloss` predictions for all 900 glossed gaming comments; `predictions/roberta.csv` now has 3,396 rows.
   - Fine-tune `roberta-base` on normalized HaHackathon train; choose epochs and threshold on dev (D5).
   - **Done when:**
     - In-domain F1 on normalized HaHackathon test is reported; it should be in the range the THInC paper reports for its RoBERTa benchmark, and any difference is explained.
     - `predictions/roberta.csv` covers all `plain` ids (§3) and later all `gloss` ids.
     - Seed, hyperparameters and training time are recorded.
 
-- [ ] **C2. Zero-shot LLM detector**
-  - **Status (Nov 28):** mostly done (`scripts/zeroshot.py`, `predictions/llm.csv`, `llm_raw.csv`, `llm_meta.json`).
+- [x] **C2. Zero-shot LLM detector**
+  - **Status (Nov 28):** done (`scripts/zeroshot.py`, `predictions/llm.csv`, `llm_raw.csv`, `llm_meta.json`).
     - ✅ Model `claude-sonnet-5-5` at effort `low`, run through the Batch API with no fallback model. Temperature can't be set on current Claude models, so all raw answers are saved instead.
     - ✅ Prompt is in the script word for word (guide Q1); text only, no community name.
     - ✅ HaHackathon test F1 **0.9607**.
     - ✅ `plain` predictions for all 2,496 ids: 0 refusals, 0 missing, 0 retries. Cost about $1.50; the batch id is in the meta file.
-    - ⬜ `gloss` rows: re-run `python scripts/zeroshot.py` once C3 exists. Only the new items are sent.
-    - Note: D4 for the gloss model is still open. If Claude is the detector, glosses should come from a different model (proposal: Gemini).
+    - ✅ `gloss` predictions for all 900 glossed gaming comments (0 refusals, 0 missing); `predictions/llm.csv` now has 3,396 rows. Total Claude cost about $2.06 over two batches.
+    - D4 in practice: Claude is the detector, and the glosses come from Gemini (see C3).
   - The prompt uses the labelling guide's Q1 definition: the author's *intent* to be funny, not whether it is funny.
   - The model sees only the text (no community name), like the other detectors, with temperature 0 and the model chosen in D4.
   - **Done when:**
@@ -212,13 +212,16 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - The model ID and run date are recorded.
 
 - [ ] **C3. Jargon glosses** (do this first; it needs no labels, and B4 waits on it)
-  - **Status (Nov 28):** in progress. `scripts/gloss.py` is done and tested; **170 of 900** glosses are written so far.
+  - **Status (Nov 28):** done except the teammate spot-check. `data/gloss/glosses.csv` has all **900** glosses.
     - ✅ Model `gemini-3.5-flash`: Gemini, so not the detector's model. In trials, Flash-Lite (the pre-screen model) got community nicknames wrong and started explaining comments.
     - ✅ The prompt went through 3 trial rounds on gaming comments *outside* the sample, including likely jokes. Final rules: game and community terms only (no places, usernames or general slang); leave out unsure terms; use the early-2016 meaning; no humour words; never explain the comment.
     - ✅ Gloss placement: `text_gloss` = comment + " context " + normalized gloss, or the comment alone when there's nothing to gloss.
     - ✅ The full run scans every gloss for humour words (joke, funny, meme, sarcasm, mock…) and lists any matches for review.
-    - ⏳ **Blocked:** the Gemini free tier allows 20 requests a day for this model. Re-running `python scripts/gloss.py --delay 6` resumes where it stopped.
-    - ⬜ Then: automatic checks, an independent review, the C1 and C2 gloss re-runs, and the teammate spot-check of 30 glosses for leaks *and* accuracy (after that teammate finishes their main sheet).
+    - ✅ A full review of the first run (every gloss read against its comment) led to a tighter prompt, and all 900 were regenerated.
+    - ✅ A second full review flagged 15 clauses (1 leak, 11 interpretations, 3 wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
+    - ✅ Final checks: 0 flagged clauses left, 0 phrase claims, and the only humour-word hit is "troll" in "trundle: playable troll champion" (the champion's race). Gemini's original text is kept in `gloss_raw`.
+    - ✅ C1 and C2 gloss predictions done.
+    - ⬜ Teammate spot-check: 30 random glosses, checked for leaks *and* accuracy, by someone who has finished their main sheet. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
     - ⚠️ `data/gloss/glosses.csv` explains jargon in comments everyone is about to label: don't open it until your main sheet is done.
   - Generate a gloss for **every** gaming item (900), not just in-group ones. Only the in-group ones are tested, but having them all removes the wait for labels and gives the placebo control.
   - The gloss is one line defining game or community terms only. If the comment has no jargon, the gloss is empty. Use the gloss model from D4, at temperature 0.
