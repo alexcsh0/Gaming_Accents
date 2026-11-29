@@ -1,0 +1,48 @@
+{
+  "training": {
+    "train_seconds": 485,
+    "device": "mps",
+    "dev_f1_by_epoch_at_0.5": {
+      "1": 0.9226,
+      "2": 0.9163,
+      "3": 0.9191,
+      "4": 0.9216
+    },
+    "best_epoch": 1
+  },
+  "model": "roberta-base",
+  "seed": 419,
+  "settings": {
+    "epochs": 4,
+    "learning_rate": 2e-05,
+    "batch_size": 16,
+    "max_length": 128,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01
+  },
+  "trained_on": "data/clean/hahackathon_train.csv (normalized text)",
+  "threshold": 0.5,
+  "threshold_source": "max F1 on HaHackathon dev",
+  "dev_f1": {
+    "at_0.5": 0.9226,
+    "at_dev_tuned": 0.9248
+  },
+  "hahackathon_test_f1": {
+    "at_0.5": 0.9366,
+    "at_dev_tuned": 0.9331
+  },
+  "rows": {
+    "dota2/plain": 300,
+    "funny/plain": 300,
+    "hahackathon/plain": 1000,
+    "jokes/plain": 296,
+    "leagueoflegends/plain": 300,
+    "tf2/plain": 300
+  },
+  "predicted_on": "2026-11-28",
+  "versions": {
+    "torch": "2.1.0",
+    "transformers": "4.35.0"
+  },
+  "dev_tuned_threshold": 0.2
+}
