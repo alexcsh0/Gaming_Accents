@@ -101,9 +101,12 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 - [ ] **D1. Is r/funny a sixth test set?** It is not in the proposal, but `sample.py` already includes it. *Recommend: keep it.* Two non-gaming Reddit sets separate "Reddit style" from "gaming accent". Report it as a deviation from the proposal.
 - [ ] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
 - [ ] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
-- [ ] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings (temperature 0).
+- [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
+  - ✅ Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
 - [ ] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
-- [ ] **D6. Track owners.** Alex and Parmveer pick Track B or C.
+  - Track C uses a fixed 0.5 (see C1). Still open for THInC (Track B).
+- [x] **D6. Track owners.** Alex and Parmveer pick Track B or C.
+  - ✅ Alex has Track C, Parmveer has Track B.
 
 ---
 
@@ -205,7 +208,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - ✅ `gloss` predictions for all 900 glossed gaming comments (0 refusals, 0 missing); `predictions/llm.csv` now has 3,396 rows. Total Claude cost about $2.06 over two batches.
     - D4 in practice: Claude is the detector, and the glosses come from Gemini (see C3).
   - The prompt uses the labelling guide's Q1 definition: the author's *intent* to be funny, not whether it is funny.
-  - The model sees only the text (no community name), like the other detectors, with temperature 0 and the model chosen in D4.
+  - The model sees only the text (no community name), like the other detectors, using the model chosen in D4.
   - **Done when:**
     - The prompt is committed word for word.
     - `predictions/llm.csv` covers every `plain` id (and later every `gloss` id), with no missing or unparsed answers (retry until there are none, and report how many retries).
@@ -224,7 +227,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - ⬜ Teammate spot-check: 30 random glosses, checked for leaks *and* accuracy, by someone who has finished their main sheet. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
     - ⚠️ `data/gloss/glosses.csv` explains jargon in comments everyone is about to label: don't open it until your main sheet is done.
   - Generate a gloss for **every** gaming item (900), not just in-group ones. Only the in-group ones are tested, but having them all removes the wait for labels and gives the placebo control.
-  - The gloss is one line defining game or community terms only. If the comment has no jargon, the gloss is empty. Use the gloss model from D4, at temperature 0.
+  - The gloss is one line defining game or community terms only. If the comment has no jargon, the gloss is empty. Use the gloss model from D4.
   - Glosses must **not** explain the joke, say whether the comment is funny, or paraphrase it.
   - Decide where the gloss goes (e.g. appended after the comment) and apply it the same way everywhere, then run the result through `normalize()`.
   - **Done when:**
