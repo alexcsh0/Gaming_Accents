@@ -158,7 +158,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 ## 6. Track B: THInC & humour theories
 
-- [ ] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
+- [x] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
   - Run THInC's feature step on **new text**: 20 gaming comments from `data/clean/`, skipping the Llama-2 feature group as the proposal says.
   - **Done when:** either (a) features come out for all 20 with no manual fixes, and the decision "THInC stays in" is written in §4, or (b) the failure is documented in one paragraph (what breaks and why it can't be fixed in reasonable time) and the fallback is announced to the group.
 
