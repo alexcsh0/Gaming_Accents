@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "checks": {
+    "all_20_items_have_features": true,
+    "no_exceptions": true,
+    "column_set_matches_notebook_layout": true,
+    "no_unexpected_nan_or_inf": true
+  },
+  "items": 20,
+  "seed": 419,
+  "device": "cpu",
+  "llama_skipped": true,
+  "n_feature_columns": 164,
+  "feature_columns_per_theory": {
+    "incongruity": 42,
+    "surprise": 30,
+    "superiority": 25,
+    "relief": 46
+  },
+  "series_length_min_max": [
+    6,
+    38
+  ],
+  "failures": [],
+  "nan_in_columns_the_authors_also_have_nan": 4,
+  "unexpected_nonfinite": [],
+  "deviations_from_notebook": [
+    "Llama-2 series skipped (proposal): columns 0-14 of the 179-column layout (4 llama_* + 11 llama incongruity features) are dropped by name, not by index; the hard-coded index lists in notebook cell 130 are only valid for the full layout.",
+    "Notebook cell 102 computes the superiority features neutrality_abs_energy, neutrality_mean_abs_change, positivity_large_standard_deviation and negativity_large_standard_deviation (columns 92-95) from the *Llama* series, not from the positivity/negativity series. Without Llama this is not reproducible, so here they are computed from the real sentiment series (posneg_source='sentiment'). Decide in B2 whether to keep this.",
+    "ConceptNet RelatedTo edges are streamed into a dict holding only the words that occur in the input (same lookups as the notebook's full ~10 GB dict, so the same values).",
+    "Prefix padding uses the tokenizer's own pad id (RoBERTa 1, BERT 0), identical to the notebook; the earlier smoke script padded with 2.",
+    "Device is chosen automatically (cuda, mps or cpu); the notebook hard-codes cuda:0."
+  ],
+  "versions": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "numpy": "1.23.5",
+    "pandas": "1.5.3",
+    "torch": "2.1.0+cpu",
+    "transformers": "4.35.0",
+    "tsfresh": "0.20.2",
+    "spacy": "3.7.2",
+    "gensim": "4.3.0",
+    "nltk": "3.8.1"
+  },
+  "seconds": 230.0,
+  "communities": {
+    "dota2": 7,
+    "leagueoflegends": 7,
+    "tf2": 6
+  }
+}

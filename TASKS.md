@@ -158,7 +158,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 ## 6. Track B: THInC & humour theories
 
-- [ ] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
+- [x] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
   - Run THInC's feature step on **new text**: 20 gaming comments from `data/clean/`, skipping the Llama-2 feature group as the proposal says.
   - **Done when:** either (a) features come out for all 20 with no manual fixes, and the decision "THInC stays in" is written in §4, or (b) the failure is documented in one paragraph (what breaks and why it can't be fixed in reasonable time) and the fallback is announced to the group.
 
@@ -216,8 +216,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - `predictions/llm.csv` covers every `plain` id (and later every `gloss` id), with no missing or unparsed answers (retry until there are none, and report how many retries).
     - The model ID and run date are recorded.
 
-- [ ] **C3. Jargon glosses** (do this first; it needs no labels, and B4 waits on it)
-  - **Status (Nov 28):** done except the teammate spot-check. `data/gloss/glosses.csv` has all **900** glosses.
+- [x] **C3. Jargon glosses** (do this first; it needs no labels, and B4 waits on it)
+  - **Status (Nov 29):** done. `data/gloss/glosses.csv` has all **900** glosses.
     - ✅ Model `gemini-3.5-flash`: Gemini, so not the detector's model. In trials, Flash-Lite (the pre-screen model) got community nicknames wrong and started explaining comments.
     - ✅ The prompt went through 3 trial rounds on gaming comments *outside* the sample, including likely jokes. Final rules: game and community terms only (no places, usernames or general slang); leave out unsure terms; use the early-2016 meaning; no humour words; never explain the comment.
     - ✅ Gloss placement: `text_gloss` = comment + " context " + normalized gloss, or the comment alone when there's nothing to gloss.
@@ -226,7 +226,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - ✅ A second full review flagged 15 clauses (1 leak, 11 interpretations, 3 wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
     - ✅ Final checks: 0 flagged clauses left, 0 phrase claims, and the only humour-word hit is "troll" in "trundle: playable troll champion" (the champion's race). Gemini's original text is kept in `gloss_raw`.
     - ✅ C1 and C2 gloss predictions done.
-    - ⬜ Teammate spot-check: 30 random glosses, checked for leaks *and* accuracy, by someone who has finished their main sheet. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
+    - ✅ Spot-check: Alex checked 30 League glosses after finishing his main sheet: 0 leaks, 0 wrong facts. The group agreed to skip a second-person check; Dota 2 and TF2 accuracy rests on the two full reviews above. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
     - ⚠️ `data/gloss/glosses.csv` explains jargon in comments everyone is about to label: don't open it until your main sheet is done.
   - Generate a gloss for **every** gaming item (900), not just in-group ones. Only the in-group ones are tested, but having them all removes the wait for labels and gives the placebo control.
   - The gloss is one line defining game or community terms only. If the comment has no jargon, the gloss is empty. Use the gloss model from D4.

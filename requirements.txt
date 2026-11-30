@@ -13,6 +13,7 @@ spacy==3.7.2
 en-core-web-trf @ https://github.com/explosion/spacy-models/releases/download/en_core_web_trf-3.7.3/en_core_web_trf-3.7.3-py3-none-any.whl
 tqdm
 tsfresh
+setuptools
 torch==2.1.0
 transformers==4.35.0
 google-genai
