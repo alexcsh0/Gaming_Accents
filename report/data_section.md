@@ -1,6 +1,4 @@
-# Data (draft for task A6)
-
-> Draft status: text marked ⟨…⟩ still has to be filled in. Every number in this section must match a file in `results/` or `data/`.
+# Data
 
 ## Sources
 
@@ -23,14 +21,14 @@ Usernames are never written to the cleaned files.
 
 | Step | LoL | Dota 2 | TF2 | r/Jokes | r/funny |
 |---|---|---|---|---|---|
-| Raw rows | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ |
-| Unique ids | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ |
-| Unique texts | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ |
-| After deleted/bot/link filter | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ | ⟨ ⟩ |
+| Raw rows | 149,763 | 106,696 | 47,031 | 30,174 | 134,469 |
+| Unique ids | 3,076 | 2,163 | 945 | 605 | 2,717 |
+| Unique texts | 2,958 | 2,061 | 869 | 588 | 2,554 |
+| After deleted/bot/link filter | 2,756 | 1,760 | 807 | 560 | 2,364 |
 | 6–35 words | 1,716 | 1,076 | 513 | 337 | 1,619 |
 | Comments only (usable pool) | 1,704 | 1,061 | 502 | 296 | 1,619 |
 
-⟨Fill in the empty rows from `data/clean/cleaning_counts.csv`. To create it, run `python scripts/clean.py --counts-only` with the raw files in `data/raw/reddit/`; it does not rewrite the cleaned files.⟩
+Counts per step are in `data/clean/cleaning_counts.csv` (written by `python scripts/clean.py --counts-only`).
 
 ## Sampling
 
@@ -51,7 +49,7 @@ Three annotators (the authors) labelled each item with two binary questions, fol
 
 Annotators could also tick **unsure**, and were told to **skip** comments that target a real, named person, are not in English, or can't be read after punctuation stripping. Sheets were shuffled and showed no half or pre-screen information. Nobody saw anyone else's labels until all sheets were done.
 
-**Pilot.** All three labelled the same 50 pilot items alone. Pairwise Cohen's κ on *funny* was 0.92, 0.54 and 0.61 (Fleiss' κ 0.69); on *ingroup* it was 0.64, 0.76 and 0.80 (Fleiss' κ 0.73). Overall agreement on *funny* passed the 0.6 threshold the guide sets for starting the main round, though one pair (0.54) was below it. ⟨Add the rules the pilot meeting added, if any.⟩
+**Pilot.** All three labelled the same 50 pilot items alone. Pairwise Cohen's κ on *funny* was 0.92, 0.54 and 0.61 (Fleiss' κ 0.69); on *ingroup* it was 0.64, 0.76 and 0.80 (Fleiss' κ 0.73). Overall agreement on *funny* passed the 0.6 threshold the guide sets for starting the main round, though one pair (0.54) was below it. A short pilot meeting agreed the pilot was fine and added no rules, so the main round used the guide as drafted.
 
 **Main round.** In each community, 50 items (25 random and 25 pre-screened; 50 for r/Jokes) were labelled by all three annotators. Every other item was labelled by one annotator. Within each community these items were split about evenly between the three annotators (37–47 per annotator in each half), so that annotator and community are not confounded. Each annotator labelled 664–668 items.
 
@@ -68,7 +66,7 @@ Agreement is Fleiss' κ on the 250 items all three labelled (`results/agreement_
 | r/funny | 0.38 | −0.06 | 0% | 0 |
 | All | 0.35 | 0.67 | 0.4% | 0 |
 
-Agreement on *funny* fell from 0.69 in the pilot to 0.35 in the main round, and no community reaches the proposal's target of 0.6. The lowest is r/DotA2 (0.11). The gold labels are therefore noisy, and 1,246 of the 1,496 items rest on a single annotator's judgement. We report this as a limitation, and we repeat the gap table on the shared items where all three annotators gave the same *funny* label (`results/gap_unanimous.md`). This subset is small: 131 items, 46 of them humorous, and only 2 humorous items in r/DotA2. So it is a direction check, read mainly on the pooled gaming row, and not a replacement for the headline numbers. ⟨Optional, after the presentation: a qualitative look at the disagreements (`labels/main_disagreements.csv`).⟩
+Agreement on *funny* fell from 0.69 in the pilot to 0.35 in the main round, and no community reaches the proposal's target of 0.6. The lowest is r/DotA2 (0.11). The gold labels are therefore noisy, and 1,246 of the 1,496 items rest on a single annotator's judgement. We report this as a limitation, and we repeat the gap table on the shared items where all three annotators gave the same *funny* label (`results/gap_unanimous.md`). This subset is small: 131 items, 46 of them humorous, and only 2 humorous items in r/DotA2. So it is a direction check, read mainly on the pooled gaming row, and not a replacement for the headline numbers.
 
 On r/Jokes and r/funny, the *ingroup* κ is near zero even though raw agreement is high (all three agree on 39 and 42 of the 50 shared items): almost every item is labelled 0, and with such a skewed split κ is unstable.
 
@@ -106,4 +104,4 @@ The data is public and was collected in 2016. No usernames are stored or shown. 
 - The proposal planned 300 r/Jokes comments; only 296 usable comments exist, so r/Jokes is a census of all of them.
 - The proposal planned two annotators labelling every item. Instead, all three label 50 shared items per community and one annotator labels each other item.
 - The proposal's agreement target (κ ≥ 0.6) was met in the pilot but not in the main round (see Agreement).
-- ⟨Timeline: the proposal scheduled labelling for Nov 13–16.⟩
+- The proposal scheduled sampling and labelling for Nov 13–16. The sample and labelling sheets were ready on Nov 25, and labelling finished on Nov 30.

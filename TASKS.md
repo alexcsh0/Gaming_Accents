@@ -14,7 +14,7 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table except THInC's (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
 
-**Waiting on:** THInC predictions (B2–B4); then re-run `python scripts/evaluate.py` · write-ups (A6, B5, C4, C5) · report and slides.
+**Waiting on:** THInC predictions (B2–B4); then re-run `python scripts/evaluate.py` · write-ups (B5, C4, C5) · report and slides.
 
 **Main-round agreement on `funny` is low:** Fleiss' κ 0.35 overall, below 0.6 in every community (r/DotA2 0.11). Decision: option (a), see A4.
 
@@ -24,7 +24,7 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 ## The pilot (done)
 
-All three labelled the 50 pilot items alone and committed their sheets. Pairwise κ on `funny`: 0.92, 0.54 and 0.61 (Fleiss' 0.69); on `ingroup`: 0.64, 0.76 and 0.80 (Fleiss' 0.73). That passed the 0.6 threshold, so the main round went ahead without a re-pilot. Still open: record κ and any rules from the pilot discussion in the guide (A2).
+All three labelled the 50 pilot items alone and committed their sheets. Pairwise κ on `funny`: 0.92, 0.54 and 0.61 (Fleiss' 0.69); on `ingroup`: 0.64, 0.76 and 0.80 (Fleiss' 0.73). That passed the 0.6 threshold, so the main round went ahead without a re-pilot. κ is recorded in the guide; a short meeting agreed the pilot was fine and added no rules (A2).
 
 ---
 
@@ -113,8 +113,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - Add a script option that builds a 30-item re-pilot: new items only, excluding the main sample and the current pilot. This is in case κ < 0.6.
   - **Done when:** the three pilot sheets are with annotators, and the re-pilot command exists and has been tested (its output can be thrown away).
 
-- [ ] **A2. Pilot agreement and meeting**
-  - **Status (Nov 30):** pilot κ: funny 0.92 / 0.54 / 0.61 pairwise (Fleiss 0.69), ingroup 0.64 / 0.76 / 0.80 (Fleiss 0.73). Main labelling has started and finished. Still to do: record κ in the guide, and add any rules from the pilot discussion to "Rules added after the pilot".
+- [x] **A2. Pilot agreement and meeting**
+  - **Status (Nov 30):** pilot κ: funny 0.92 / 0.54 / 0.61 pairwise (Fleiss 0.69), ingroup 0.64 / 0.76 / 0.80 (Fleiss 0.73). Main labelling has started and finished. Done: κ is recorded in the guide. A short pilot meeting agreed the pilot was fine and added no rules; the guide notes this, and the main round used it as drafted.
   - Run `python scripts/agreement.py pilot`, then go through every disagreement together.
   - **Done when:**
     - Pairwise κ for `funny` and `ingroup` is recorded in the guide.
@@ -150,8 +150,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - `data/final/testset.csv` exists in the §3 format: one row per non-skipped item, no blank labels, ids matching `sample.csv`.
     - It is committed and announced as frozen. After this, it changes only with a note here saying why.
 
-- [ ] **A6. Write-up: Data section**
-  - **Status (Nov 30):** draft in `report/data_section.md`, checked against the data and with the final numbers in. Still to fill in (marked ⟨…⟩): cleaning-stage counts (`python scripts/clean.py --counts-only`, which needs the raw files and doesn't rewrite `data/clean/`), rules from the pilot discussion, and the timeline deviation.
+- [x] **A6. Write-up: Data section**
+  - **Status (Nov 30):** done: `report/data_section.md`, checked against the data, with every number filled in. Cleaning-stage counts are in `data/clean/cleaning_counts.csv` (`python scripts/clean.py --counts-only`).
   - **Done when:** the report has the sources, the cleaning steps with row counts at each stage, the sampling design (random vs pre-screened halves, census for r/Jokes), the annotation procedure, κ, the adjudication method, the final counts per community, and the ethics handling (usernames dropped, skip rule).
 
 ---
@@ -253,7 +253,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [x] **L1. Pilot:** label `labels/pilot_<name>.csv` alone (50 rows, about 30 min). Don't discuss items until everyone is done.
   **Done when:** every row has `funny` and `ingroup` as 0/1, or `skip` in notes; the sheet is committed.
-- [ ] **L2. Pilot meeting:** see A2.
+- [x] **L2. Pilot meeting:** see A2. Held briefly: the pilot was agreed fine, no rules added.
 - [x] **L3. Main sheet:** label `labels/sheet_<name>.csv` (about 665 rows) in sittings of 150–250, following guide v1.
   **Done when:** no blank cells (agreement.py reports no warnings for your sheet); the sheet is committed. **Don't push a partly done main sheet.** The guide asks that nobody sees anyone else's labels until everyone has finished.
 - [ ] **L4. Second labels (optional, before Dec 10):** add a second label to single-label items if time allows (D3).
