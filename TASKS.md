@@ -98,8 +98,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - ✅ Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
 - [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
   - ✅ Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
-- [ ] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
-  - Track C uses a fixed 0.5 (see C1). Still open for THInC (Track B).
+- [x] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
+  - ✅ Track B and C both use a fixed 0.5 (see C1).
 - [x] **D6. Track owners.** Alex and Parmveer pick Track B or C.
   - ✅ Alex has Track C, Parmveer has Track B.
 
