@@ -1,0 +1,80 @@
+{
+  "variant": "original",
+  "threshold": 0.5,
+  "ensemble": {
+    "f1": 0.8476190476190476,
+    "precision": 0.827906976744186,
+    "recall": 0.8682926829268293,
+    "accuracy": 0.808,
+    "average_precision": 0.908129078916558,
+    "positive_rate": 0.645
+  },
+  "theories": {
+    "incongruity": {
+      "f1": 0.7916666666666666,
+      "precision": 0.7804107424960506,
+      "recall": 0.8032520325203252,
+      "accuracy": 0.74,
+      "average_precision": 0.8535419204711416,
+      "positive_rate": 0.633
+    },
+    "surprise": {
+      "f1": 0.7794955248169243,
+      "precision": 0.7801302931596091,
+      "recall": 0.7788617886178861,
+      "accuracy": 0.729,
+      "average_precision": 0.8482717269637279,
+      "positive_rate": 0.614
+    },
+    "superiority": {
+      "f1": 0.7839116719242902,
+      "precision": 0.7611026033690659,
+      "recall": 0.808130081300813,
+      "accuracy": 0.726,
+      "average_precision": 0.8458851834618468,
+      "positive_rate": 0.653
+    },
+    "relief": {
+      "f1": 0.8314606741573034,
+      "precision": 0.820919175911252,
+      "recall": 0.8422764227642277,
+      "accuracy": 0.79,
+      "average_precision": 0.8881403872300867,
+      "positive_rate": 0.631
+    }
+  },
+  "weights": {
+    "incongruity": 1.1317190327909867,
+    "surprise": 0.8031607066630413,
+    "superiority": 0.20459857844666224,
+    "relief": 1.5635211021098823
+  },
+  "dev_average_precision": 0.9123618555466689,
+  "features_per_theory": {
+    "incongruity": 42,
+    "surprise": 30,
+    "superiority": 25,
+    "relief": 46
+  },
+  "n_test": 1000,
+  "paper_reference_ensemble_f1": 0.8508,
+  "deviations_from_paper_setup": [
+    "Llama-2 series skipped (proposal): columns 0-14 of the 179-column layout (4 llama_* + 11 llama incongruity features) are dropped by name, not by index; the hard-coded index lists in notebook cell 130 are only valid for the full layout.",
+    "Notebook cell 102 computes the superiority features neutrality_abs_energy, neutrality_mean_abs_change, positivity_large_standard_deviation and negativity_large_standard_deviation (columns 92-95) from the *Llama* series, not from the positivity/negativity series. Without Llama this is not reproducible, so here they are computed from the real sentiment series (posneg_source='sentiment'). Decide in B2 whether to keep this.",
+    "ConceptNet RelatedTo edges are streamed into a dict holding only the words that occur in the input (same lookups as the notebook's full ~10 GB dict, so the same values).",
+    "Prefix padding uses the tokenizer's own pad id (RoBERTa 1, BERT 0), identical to the notebook; the earlier smoke script padded with 2.",
+    "Device is chosen automatically (cuda, mps or cpu); the notebook hard-codes cuda:0.",
+    "Features come from the authors' saved ORIGINAL-format series with the Llama series dropped, recomputed with this repo's feature code (not the saved proxy_features.pickle).",
+    "Decision threshold 0.5 (D5); the notebook uses argmax, which is the same at 0.5.",
+    "Ensemble weights are fitted by Nelder-Mead on cached dev probabilities (same objective as the notebook; the notebook re-predicts every step).",
+    "Soft voting is implemented directly instead of via mlxtend (same arithmetic).",
+    "EBM settings match the notebook (all pairwise interactions, max_bins=100, default seed); interactions override: None."
+  ],
+  "versions": {
+    "python": "3.13.16",
+    "interpret": "0.7.8",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6"
+  },
+  "seconds": 2987
+}
