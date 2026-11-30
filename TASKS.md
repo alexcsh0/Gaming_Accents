@@ -115,11 +115,13 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 ## 5. Track A: Data & evaluation (Brendon)
 
 - [ ] **A1. Finish the pilot setup**
+  - **Status (Nov 30):** re-pilot command done: `python scripts/pilot.py --repilot --annotators Alex Brendon Parmveer` writes 30 new items (never from the main sample, the pilot or an earlier re-pilot) to `data/samples/repilot.csv` and `labels/repilot_<name>.csv`; `python scripts/agreement.py repilot` scores it. Tested with `--out-dir` into a throwaway folder (output discarded). r/tf2 has no flagged comments left, so its re-pilot items are all random. The original pilot still reproduces exactly from its seed. Not needed so far: pilot κ on funny was 0.69.
   - Make sure everyone has the pilot sheets and the guide.
   - Add a script option that builds a 30-item re-pilot: new items only, excluding the main sample and the current pilot. This is in case κ < 0.6.
   - **Done when:** the three pilot sheets are with annotators, and the re-pilot command exists and has been tested (its output can be thrown away).
 
 - [ ] **A2. Pilot agreement and meeting**
+  - **Status (Nov 30):** pilot κ: funny 0.92 / 0.54 / 0.61 pairwise (Fleiss 0.69), ingroup 0.64 / 0.76 / 0.80 (Fleiss 0.73). Still to do: record it in the guide.
   - Run `python scripts/agreement.py pilot`, then go through every disagreement together.
   - **Done when:**
     - Pairwise κ for `funny` and `ingroup` is recorded in the guide.
@@ -130,6 +132,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - Note: the pilot's r/Jokes items are post titles, often with no punchline. Don't write r/Jokes rules from those items alone.
 
 - [ ] **A3. Evaluation script** (write it on dummy files in the §3 formats; no need to wait for anything)
+  - **Status (Nov 30):** `scripts/evaluate.py` written. `python scripts/evaluate.py` writes gap, gap_random, gap_no_unsure, ingroup, gloss and theories tables (.csv + .md) to `results/`. `python scripts/evaluate.py --self-test` builds dummy files in the §3 formats and asserts that a perfect predictor gets F1 = 1 (CI [1, 1]), a constant-0 predictor gets 0, F1 matches scikit-learn, and a missing labelled id fails. A detector whose file doesn't exist yet (THInC) is left out with a note. Also reports HaHackathon on its 6–35-word subset and a pooled gaming row. Runs in a few seconds with 10,000 resamples.
   - Input: the gold test set, `data/clean/hahackathon_test.csv` and `predictions/*.csv`.
   - Output:
     - **Gap table:** F1 for the humorous class, with a 95% bootstrap CI (≥ 10,000 resamples, items resampled within each test set), for 3 detectors × 6 test sets. Also n, humour base rate, and the gap from HaHackathon with its own CI.
@@ -143,15 +146,18 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - It fails loudly if any prediction file is missing a labelled id.
 
 - [ ] **A4. Main-round agreement report**
+  - **Status (Nov 30):** `python scripts/agreement.py main` now also prints Fleiss' κ and writes `results/agreement_main.csv` / `.md` with every column listed below. Blocked on 6 blank rows in Brendon's sheet. **Provisional result: κ on funny is 0.35 overall and below 0.6 in every community** (Dota 2 0.13). Every community has ≥ 60 humorous items. Needs a group decision on what to do about κ.
   - **Done when:** `python scripts/agreement.py main` runs with no warnings (no blank or invalid cells), and a table in `results/` gives, per community, κ for `funny` and `ingroup`, the number of items, the number skipped, the share marked unsure, and the number of agreed-humorous items. Each community is checked against the proposal targets (κ ≥ 0.6; ≥ 60 humorous items), and any community that misses is named, with what we do about it.
 
 - [ ] **A5. Adjudicate and freeze the gold test set**
+  - **Status (Nov 30):** `scripts/finalize.py` written (`--check` validates only). It refuses to write while any sheet has blank or invalid labels, missing or extra rows, or edited text. Currently blocked on the same 6 rows.
   - **Done when:**
     - Shared items take the majority of three; all other items take their one label (D3).
     - `data/final/testset.csv` exists in the §3 format: one row per non-skipped item, no blank labels, ids matching `sample.csv`.
     - It is committed and announced as frozen. After this, it changes only with a note here saying why.
 
 - [ ] **A6. Write-up: Data section**
+  - **Status (Nov 30):** draft in `report/data_section.md`. Cleaning-stage counts come from `python scripts/clean.py --counts-only` (needs the raw files; doesn't rewrite `data/clean/`).
   - **Done when:** the report has the sources, the cleaning steps with row counts at each stage, the sampling design (random vs pre-screened halves, census for r/Jokes), the annotation procedure, κ, the adjudication method, the final counts per community, and the ethics handling (usernames dropped, skip rule).
 
 ---

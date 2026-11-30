@@ -3,10 +3,14 @@
 Input:  data/raw/reddit/<file>.csv   (no header; ~50 copies of every row)
 Output: data/clean/<name>.csv        (one row per unique comment, no usernames)
  
-Run from the repo root:  python clean.py
+Run from the repo root:  python scripts/clean.py
+  --counts-only   print the row count after each step and save them to
+                  data/clean/cleaning_counts.csv, without rewriting the
+                  cleaned files (for the report's data section)
 """
  
 import re
+import sys
 from pathlib import Path
  
 import pandas as pd
@@ -53,8 +57,12 @@ def load(path: Path) -> pd.DataFrame:
     return df
  
  
+STAGE_COUNTS = {}
+
+
 def clean(df: pd.DataFrame, name: str) -> pd.DataFrame:
     counts = {"rows": len(df)}
+    STAGE_COUNTS[name] = counts
  
     # 1. One row per id, then one row per text (keep the highest-scored copy)
     df = df.drop_duplicates(subset="id")
@@ -84,6 +92,7 @@ def clean(df: pd.DataFrame, name: str) -> pd.DataFrame:
     for k, v in counts.items():
         print(f"  {k:<32}{v:>8}")
     print("  kinds:", df["kind"].value_counts().to_dict())
+    counts["comments (kind = comment)"] = int((df["kind"] == "comment").sum())
  
     # Usernames are never saved (ethics note in the proposal)
     keep = ["id", "kind", "subreddit", "text", "n_words", "score", "created_utc"]
@@ -92,6 +101,7 @@ def clean(df: pd.DataFrame, name: str) -> pd.DataFrame:
  
  
 def main():
+    counts_only = "--counts-only" in sys.argv
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, filename in COMMUNITIES.items():
         path = RAW_DIR / filename
@@ -99,8 +109,15 @@ def main():
             print(f"\n== {name}: missing {path}, skipped")
             continue
         out = clean(load(path), name)
+        if counts_only:
+            continue
         out.to_csv(OUT_DIR / f"{name}.csv", index=False)
         print(f"  saved {OUT_DIR / f'{name}.csv'}")
+    if counts_only and STAGE_COUNTS:
+        table = pd.DataFrame(STAGE_COUNTS)
+        table.index.name = "step"
+        table.to_csv(OUT_DIR / "cleaning_counts.csv")
+        print(f"\nstep counts -> {OUT_DIR / 'cleaning_counts.csv'} (cleaned files not touched)")
  
  
 if __name__ == "__main__":
