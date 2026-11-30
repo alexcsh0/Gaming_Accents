@@ -13,6 +13,8 @@ def _cell(x) -> str:
     if isinstance(x, float):
         if x != x:
             return "n/a"
+        if x.is_integer() and abs(x) >= 1:
+            return str(int(x))
         return f"{x:.3f}"
     if isinstance(x, bool):
         return "yes" if x else "no"

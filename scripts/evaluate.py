@@ -13,6 +13,8 @@ Outputs in results/ (each as .csv plus a .md copy for the report):
                      joke", and the gap from HaHackathon with its own CI
   gap_random.csv     robustness: the random half of each sampled set only (D2)
   gap_no_unsure.csv  robustness: items nobody marked unsure
+  gap_unanimous.csv  robustness: only shared items all three annotators gave the same
+                     `funny` label (needs labels/sheet_*.csv; small, see few_humorous)
   ingroup.csv        F1 on ingroup = 1 vs ingroup = 0 per detector and gaming community
   gloss.csv          plain vs gloss F1 on in-group items (paired bootstrap), and the
                      same on non-in-group items as a placebo control
@@ -185,8 +187,19 @@ def f1_row(strata, n_boot, key):
     return f1(y, p), draws, y
 
 
-def gap_table(sets, preds, n_boot, subset=None):
-    """subset: None (full set), 'random' or 'no_unsure'."""
+def unanimous_ids(label_dir: Path) -> set:
+    """Ids of items labelled by 3+ annotators who all gave the same `funny` label."""
+    from finalize import load_sheets, is_skip
+    if not list(label_dir.glob("sheet_*.csv")):
+        return None
+    sh = load_sheets(label_dir)
+    sh = sh[~is_skip(sh["notes"]) & sh["funny"].str.strip().isin(["0", "1"])]
+    g = sh.groupby("id")["funny"].agg(["size", "nunique"])
+    return set(g[(g["size"] >= 3) & (g["nunique"] == 1)].index)
+
+
+def gap_table(sets, preds, n_boot, subset=None, keep_ids=None):
+    """subset: None (full set), 'random', 'no_unsure' or 'unanimous' (uses keep_ids)."""
     rows = []
     for det, P in preds.items():
         hh_draws = None
@@ -200,6 +213,8 @@ def gap_table(sets, preds, n_boot, subset=None):
                     df = df[df["half"] == "random"]
                 if subset == "no_unsure" and m in REDDIT:
                     df = df[df["unsure"] == 0]
+                if subset == "unanimous" and m in REDDIT:
+                    df = df[df["id"].isin(keep_ids)]
                 df = df.reset_index(drop=True)
                 strata.append((df["y"].to_numpy(), aligned(P, det, m, "plain", df["id"])))
             point, draws, y = f1_row(strata, n_boot, ("gap", subset, det, name))
@@ -310,7 +325,8 @@ def theory_table(sets, pred_dir, n_boot, threshold):
 
 # ---------------------------------------------------------------- run
 
-def run(testset, hh, pred_dir, out_dir, n_boot, detectors, theory_threshold):
+def run(testset, hh, pred_dir, out_dir, n_boot, detectors, theory_threshold,
+        label_dir=Path("labels")):
     sets = load_gold(testset, hh)
     preds = load_predictions(pred_dir, detectors)
     if not preds:
@@ -333,6 +349,17 @@ def run(testset, hh, pred_dir, out_dir, n_boot, detectors, theory_threshold):
     write_table(tables["gap_no_unsure"], out_dir / "gap_no_unsure",
                 "Robustness: unsure items excluded",
                 f"{b} Items any annotator marked unsure are removed from the Reddit sets.")
+    keep = unanimous_ids(label_dir)
+    if keep is None:
+        print(f"NOTE: no {label_dir}/sheet_*.csv; unanimous table skipped.")
+    else:
+        tables["gap_unanimous"] = gap_table(sets, preds, n_boot, subset="unanimous",
+                                            keep_ids=keep)
+        write_table(tables["gap_unanimous"], out_dir / "gap_unanimous",
+                    "Robustness: items all three annotators agreed on",
+                    f"{b} Reddit sets restricted to the shared items where all three annotators "
+                    f"gave the same funny label; HaHackathon is unchanged. These subsets are "
+                    f"small: read the few_humorous flag and the CI widths before the F1s.")
     tables["ingroup"] = ingroup_table(sets, preds, n_boot)
     write_table(tables["ingroup"], out_dir / "ingroup", "In-group split (plain text)",
                 f"{b} few_humorous: fewer than {MIN_HUMOROUS} humorous items in a cell.")
@@ -414,8 +441,17 @@ def self_test(n_boot):
     tdf.to_csv(pdir / "thinc_theories.csv", index=False)
 
     out = tmp / "results"
+    ldir = tmp / "labels"
+    ldir.mkdir()
+    shared = gold.groupby("community").head(20).copy()       # 20 shared items per set
+    for person, flip in [("a", False), ("b", False), ("c", True)]:
+        sheet = shared[["id", "community", "text", "funny", "ingroup"]].copy()
+        if flip:                                  # c disagrees on every 4th shared item
+            sheet.loc[sheet.index[::4], "funny"] = 1 - sheet.loc[sheet.index[::4], "funny"]
+        sheet["unsure"], sheet["notes"] = "", ""
+        sheet.astype(str).to_csv(ldir / f"sheet_{person}.csv", index=False)
     T = run(tmp / "testset.csv", tmp / "hh.csv", pdir, out, n_boot,
-            ["perfect", "zero", "noisy", "missing_detector"], 0.5)
+            ["perfect", "zero", "noisy", "missing_detector"], 0.5, ldir)
 
     gap = T["gap"]
     perf, zero = gap[gap["detector"] == "perfect"], gap[gap["detector"] == "zero"]
@@ -440,7 +476,11 @@ def self_test(n_boot):
     sup = th[th["theory"] == "superiority"]
     assert np.allclose(sup["f1"], sup["all_joke_f1"])                 # 0.9 >= 0.5: all jokes
     assert (th.loc[th["theory"] == "relief", "f1"] == 0).all()        # 0.49 < 0.5
-    for stem in ["gap", "gap_random", "gap_no_unsure", "ingroup", "gloss", "theories"]:
+    un = T["gap_unanimous"]
+    assert un.loc[(un["detector"] == "perfect") & (un["testset"] == "tf2"), "n"].item() == 15
+    assert un.loc[(un["detector"] == "perfect") & (un["testset"] == HH), "n"].item() == 1000
+    for stem in ["gap", "gap_random", "gap_no_unsure", "gap_unanimous", "ingroup", "gloss",
+                 "theories"]:
         assert (out / f"{stem}.csv").exists() and (out / f"{stem}.md").exists()
 
     # 3. a prediction file missing a labelled id must fail loudly
@@ -448,7 +488,7 @@ def self_test(n_boot):
     bad = bad[~((bad["testset"] == "tf2") & (bad["id"] == "tf20007"))]
     bad.to_csv(pdir / "noisy.csv", index=False)
     try:
-        run(tmp / "testset.csv", tmp / "hh.csv", pdir, out, 50, ["noisy"], 0.5)
+        run(tmp / "testset.csv", tmp / "hh.csv", pdir, out, 50, ["noisy"], 0.5, ldir)
     except SystemExit as e:
         assert "tf20007" in str(e), e
     else:
@@ -463,6 +503,8 @@ def main():
     ap.add_argument("--hahackathon", type=Path, default=Path("data/clean/hahackathon_test.csv"))
     ap.add_argument("--pred-dir", type=Path, default=Path("predictions"))
     ap.add_argument("--out", type=Path, default=Path("results"))
+    ap.add_argument("--labels", type=Path, default=Path("labels"),
+                    help="folder with sheet_*.csv, for the unanimous-items table")
     ap.add_argument("--boot", type=int, default=10_000)
     ap.add_argument("--detectors", nargs="+", default=DETECTORS)
     ap.add_argument("--theory-threshold", type=float, default=0.5,
@@ -473,7 +515,7 @@ def main():
         self_test(min(args.boot, 2000))
         return
     run(args.testset, args.hahackathon, args.pred_dir, args.out, args.boot,
-        args.detectors, args.theory_threshold)
+        args.detectors, args.theory_threshold, args.labels)
 
 
 if __name__ == "__main__":

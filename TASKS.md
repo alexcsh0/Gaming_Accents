@@ -147,6 +147,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [ ] **A4. Main-round agreement report**
   - **Status (Nov 30):** `python scripts/agreement.py main` now also prints Fleiss' κ and writes `results/agreement_main.csv` / `.md` with every column listed below. Blocked on 6 blank rows in Brendon's sheet. **Provisional result: κ on funny is 0.35 overall and below 0.6 in every community** (Dota 2 0.13). Every community has ≥ 60 humorous items. Needs a group decision on what to do about κ.
+  - ✅ **Decision (Nov 30): option (a).** Report low κ as a limitation, and add a robustness table on the shared items all three agreed on (`results/gap_unanimous.md`, written by `evaluate.py`). It is small (about 130 items, under 50 humorous; Dota 2 has 2), so read the pooled gaming row. A qualitative look at the disagreements may follow after the presentation.
   - **Done when:** `python scripts/agreement.py main` runs with no warnings (no blank or invalid cells), and a table in `results/` gives, per community, κ for `funny` and `ingroup`, the number of items, the number skipped, the share marked unsure, and the number of agreed-humorous items. Each community is checked against the proposal targets (κ ≥ 0.6; ≥ 60 humorous items), and any community that misses is named, with what we do about it.
 
 - [ ] **A5. Adjudicate and freeze the gold test set**
