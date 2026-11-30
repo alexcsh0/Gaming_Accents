@@ -22,7 +22,6 @@
   },
   "trained_on": "data/clean/hahackathon_train.csv (normalized text)",
   "threshold": 0.5,
-  "threshold_source": "max F1 on HaHackathon dev",
   "dev_f1": {
     "at_0.5": 0.9226,
     "at_dev_tuned": 0.9248
