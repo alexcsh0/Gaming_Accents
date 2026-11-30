@@ -12,9 +12,9 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (all three, by Nov 30):** pilot labelled (κ on funny 0.69) · all three main sheets labelled, no blanks · RoBERTa and zero-shot LLM predictions, plain and gloss (Track C) · glosses for all 900 gaming comments (C3) · THInC go/no-go passed (B1).
 
-**Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table except THInC's (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
+**Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table, including THInC (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
 
-**Waiting on:** THInC predictions (B2–B4); then re-run `python scripts/evaluate.py` · write-ups (B5, C4, C5) · report and slides.
+**Waiting on:** THInC per-theory feature-shift analysis and write-up (B5) · accent-analysis and baseline write-ups (C4, C5) · report and slides.
 
 **Main-round agreement on `funny` is low:** Fleiss' κ 0.35 overall, below 0.6 in every community (r/DotA2 0.11). Decision: option (a), see A4.
 
@@ -92,8 +92,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [x] **D1. Is r/funny a sixth test set?** It is not in the proposal, but `sample.py` already includes it. *Recommend: keep it.* Two non-gaming Reddit sets separate "Reddit style" from "gaming accent". Report it as a deviation from the proposal.
   - ✅ Kept. Every results table includes it, and the data section lists it as a deviation.
-- [ ] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
-  - `evaluate.py` produces both: `results/gap.md` (full set) and `results/gap_random.md` (random half), each with the base rate and the all-joke F1. The data-section draft currently says the headline uses the full sets. Confirm this as a group, then tick.
+- [x] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
+  - ✅ Confirmed and implemented. `evaluate.py` produces `results/gap.md` (full set) and `results/gap_random.md` (random half), both with the base rate and all-joke F1. The data-section draft uses the full sets as headline values.
 - [x] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
   - ✅ Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
 - [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
@@ -125,7 +125,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - Note: the pilot's r/Jokes items are post titles, often with no punchline. Don't write r/Jokes rules from those items alone.
 
 - [x] **A3. Evaluation script** (write it on dummy files in the §3 formats; no need to wait for anything)
-  - **Status (Nov 30):** done, and run on the real test set. `python scripts/evaluate.py` writes the gap, gap_random, gap_no_unsure, gap_unanimous, ingroup, gloss and theories tables (.csv + .md) to `results/`. The theories table and the THInC rows appear once `predictions/thinc.csv` and `predictions/thinc_theories.csv` exist: re-run it then. `python scripts/evaluate.py --self-test` builds dummy files in the §3 formats and asserts that a perfect predictor gets F1 = 1 (CI [1, 1]), a constant-0 predictor gets 0, F1 matches scikit-learn, and a missing labelled id fails. A detector whose file doesn't exist yet (THInC) is left out with a note. Also reports HaHackathon on its 6–35-word subset and a pooled gaming row. Runs in a few seconds with 10,000 resamples.
+  - **Status (Nov 30):** done, and rerun on the real test set after THInC outputs existed. `python scripts/evaluate.py` now writes the gap, gap_random, gap_no_unsure, gap_unanimous, ingroup, gloss and theories tables (.csv + .md) to `results/`, including THInC in all applicable tables. `python scripts/evaluate.py --self-test` builds dummy files in the §3 formats and asserts that a perfect predictor gets F1 = 1 (CI [1, 1]), a constant-0 predictor gets 0, F1 matches scikit-learn, and a missing labelled id fails. It also reports HaHackathon on its 6–35-word subset and a pooled gaming row. The real run used 10,000 resamples.
   - Input: the gold test set, `data/clean/hahackathon_test.csv` and `predictions/*.csv`.
   - Output:
     - **Gap table:** F1 for the humorous class, with a 95% bootstrap CI (≥ 10,000 resamples, items resampled within each test set), for 3 detectors × 6 test sets. Also n, humour base rate, and the gap from HaHackathon with its own CI.
@@ -159,10 +159,12 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 ## 6. Track B: THInC & humour theories
 
 - [x] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
+  - **Status (Nov 30):** passed. The smoke/feature run processed 20 gaming comments (7 League of Legends, 7 Dota 2, 6 TF2) outside the frozen/pilot samples. The 164-column Llama-free feature layout produced finite features for every item with no exceptions or unexpected NaNs (`results/thinc_b1_report.json`). The supporting 20-item series and feature artifacts are `predictions/thinc_b1_series.json` and `predictions/thinc_b1_features.csv`.
   - Run THInC's feature step on **new text**: 20 gaming comments from `data/clean/`, skipping the Llama-2 feature group as the proposal says.
   - **Done when:** either (a) features come out for all 20 with no manual fixes, and the decision "THInC stays in" is written in §4, or (b) the failure is documented in one paragraph (what breaks and why it can't be fixed in reasonable time) and the fallback is announced to the group.
 
-- [ ] **B2. Retrain THInC on normalized text**
+- [x] **B2. Retrain THInC on normalized text**
+  - **Status (Nov 30):** done. The normalized THInC model reached HaHackathon test F1 **0.8449** at threshold 0.5 (`results/thinc_b2_normalized.json`); the original-format reference reached **0.8476** (`results/thinc_b2_original.json`). The paper reference is 0.8508. The trained normalized bundle is `models/thinc_normalized.pkl.gz`.
   - All test text is lowercased with punctuation stripped. If THInC is trained on original-format text, part of any gap is just formatting.
   - Compute features on `data/clean/hahackathon_train.csv` (normalized `text` column) and retrain the four theory classifiers and the ensemble.
   - **Done when:**
@@ -170,10 +172,12 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - The decision threshold follows D5.
     - Anything that differs from the paper's setup is listed.
 
-- [ ] **B3. THInC predictions**
+- [x] **B3. THInC predictions**
+  - **Status (Nov 30):** done. `predictions/thinc.csv` and `predictions/thinc_theories.csv` each contain **3,396** rows covering 1,000 HaHackathon IDs, 1,496 Reddit plain IDs, and 900 gaming gloss IDs. There are no missing rows or NaN scores.
   - **Done when:** `predictions/thinc.csv` and `predictions/thinc_theories.csv` cover all 1,496 sample ids plus the 1,000 HaHackathon test ids for the `plain` condition, in the §3 formats, with no missing rows.
 
-- [ ] **B4. THInC on glossed text** (needs `data/gloss/glosses.csv` from C3)
+- [x] **B4. THInC on glossed text** (needs `data/gloss/glosses.csv` from C3)
+  - **Status (Nov 30):** done. Both THInC prediction files include gloss rows for all 900 gaming items.
   - **Done when:** `gloss` rows for every gaming item in C3's file are added to both prediction files.
 
 - [ ] **B5. Per-theory analysis**
