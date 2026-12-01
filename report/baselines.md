@@ -6,10 +6,10 @@ All detectors see the same input: the comment text only, with no subreddit
 name or thread context. The 2016 Reddit dump is lowercased, Treebank-tokenised
 and stripped of punctuation ("don't" becomes "do nt"), so HaHackathon was put
 through the same normalisation before training and testing. Every detector
-scores all 1,496 sampled comments and the 1,000 HaHackathon test items; the
-human labels are only joined in at evaluation time, so no detector setting
-was chosen with knowledge of the community labels. Nothing was tuned on a
-community set.
+scores all 1,496 sampled comments and the 1,000 HaHackathon test items. All
+predictions were made before the main labels existed, and the labels are
+only joined in at evaluation time, so no detector setting was chosen with
+knowledge of the community labels. Nothing was tuned on a community set.
 
 ## RoBERTa
 
@@ -26,36 +26,52 @@ We fine-tuned `roberta-base` on the normalised HaHackathon training split
 | Seed | 419 |
 | Threshold | 0.5 (fixed) |
 
-The decision threshold is fixed at 0.5. Tuning it on the HaHackathon dev
-split picked 0.2, which raised dev F1 by only 0.002 and lowered test F1
-(0.937 to 0.933), so we kept 0.5 and record the tuned value for reference.
-The model reaches **F1 = 0.937** on the HaHackathon test split, close to the
-0.943 reported for `roberta-large` in the THInC paper, which confirms the
-baseline is trained properly before it is moved to Reddit.
+The decision threshold was fixed at 0.5 in advance, as agreed for all
+detectors. For reference, tuning it on the HaHackathon dev split would pick
+0.2, a dev gain of only 0.002 F1. The model reaches **F1 = 0.937** on the
+HaHackathon test split, close to the 0.943 reported for `roberta-large`
+(10 epochs) in the THInC paper (arXiv:2409.01232, Table 1). That model is
+larger and its text format is not stated, so this is only a sanity check
+that our baseline is trained properly before it is moved to Reddit. RoBERTa
+was trained with one seed, so its CIs cover test sampling only, not training
+variance.
 
 ## Zero-shot LLM
 
 The second baseline is an instruction-tuned LLM used without any training
-examples: Claude Sonnet 5.5 (`claude-sonnet-5-5`). Gemini models were ruled
-out as detectors because a Gemini model chose half of each community sample
-(the pre-screen), which would make its scores circular.
+examples: Claude Sonnet 5.5. Gemini models were ruled out as detectors
+because a Gemini model chose half of each community sample (the pre-screen),
+which would make its scores circular.
 
-The system prompt closely follows the labelling guide's Q1: judge
-whether the author is *trying* to be funny, with the guide's lists of what
-counts (jokes, sarcasm, exaggeration, banter, memes used as jokes) and what
-does not (sincere posts, laughing at something else, plain insults, quoting
-something funny). The detector therefore answers the same question as the
-annotators. The comment is sent inside `<text>` tags, and the answer is
-forced into a JSON object with a single boolean field, so every reply parses.
-The prediction is that boolean; the model gives no probability, so its
-score equals its prediction.
+The system prompt closely follows the labelling guide's Q1: judge whether
+the author is *trying* to be funny, with the guide's lists of what counts
+(jokes, sarcasm, exaggeration, banter, memes used as jokes) and what does not
+(sincere posts, laughing at something else, plain insults, quoting something
+funny). The detector therefore answers the same question as the annotators.
+This is also a possible advantage over the two trained detectors: the guide's
+lists include Reddit-specific rules (banter and copypasta count, "lol same"
+does not), whereas THInC and RoBERTa learned HaHackathon's definition, so
+part of the LLM's lead may come from the prompt rather than the model. The
+comment is sent inside `<text>` tags, and the answer is forced into a JSON
+object with a single boolean field, so every reply parses. The prediction is
+that boolean; the model gives no probability, so its score equals its
+prediction.
 
-Requests ran through the Message Batches API with low reasoning effort, no
-fallback model, and refusals logged as their own outcome. All 3,396 requests
-(2,496 plain and 900 glossed) returned an answer, with **0 refusals**. The
-model's sampling temperature cannot be set, so repeated runs may differ
-slightly; the batch IDs and settings are saved with the predictions. On the
-HaHackathon test split the zero-shot detector reaches **F1 = 0.961**.
+Requests ran through the Message Batches API on 2026-11-28 (model ID
+`claude-sonnet-5-5`, Anthropic Python SDK 2.14.0), with adaptive thinking at
+low effort, `max_tokens` 2048, no fallback model, and refusals logged as their
+own outcome. All 3,396 requests (2,496 plain and 900 glossed) returned an
+answer, with **0 refusals**, using 1.92M input and 31k output tokens (about
+$2). The verbatim prompt, output schema and batch IDs are in
+`predictions/llm_meta.json`. The model's sampling temperature cannot be set,
+so repeated runs can differ: re-sending identical text changed 4 of 299
+predictions (1.3%; see the accent analysis). On the HaHackathon test split
+the zero-shot detector reaches **F1 = 0.961**.
+
+Both the 2016 Reddit files and HaHackathon are public, so the LLM's and
+RoBERTa's pretraining may have seen some of these texts, though never our
+labels. That would inflate HaHackathon scores more than Reddit ones and so
+widen the measured gap.
 
 ## Gloss condition
 
@@ -73,61 +89,87 @@ zero-shot detector, so the detector never reads its own explanations. Gemini
 is not a detector, so its role in the pre-screen does not matter here.
 The prompt asks for "term: definition" pairs in the early-2016 sense of each
 term, and to leave out any term the model is unsure of. It was developed in
-three trial rounds on gaming comments outside the sample and the pilot, so
-no sampled comment shaped it. A smaller model (Flash-Lite) was tried first
-and rejected after it got community nicknames wrong and drifted into
-explaining comments.
+three trial rounds on gaming comments outside the sample and the pilot. A
+smaller model (Flash-Lite) was tried first and rejected after it got
+community nicknames wrong and drifted into explaining comments.
 
-Two full reviews of all 900 glosses against their comments followed. The
-first led to a stricter prompt and a complete regeneration. The second
-flagged 15 clauses (1 hint at humour, 11 interpretations of the comment and
-3 factual errors); these are dropped by a fixed review step, which also drops
-any clause claiming a voice line, quote or catchphrase, since those cannot be
-checked and a set phrase hints at humour. The review kept 1,100 of 1,129
-clauses, and 299 of the 900 comments have no gloss. A final scan found no
-humour words left. A spot-check of 30 League of Legends glosses by an
-annotator after labelling found no leaks or errors.
+Two full reviews of all 900 sampled glosses against their comments followed.
+The first led to a stricter prompt and a complete regeneration, so the
+sampled texts (never their labels) shaped the final prompt; both reviews
+were finished before any annotator saw a gloss. The second review flagged 15
+clauses (1 hint at humour, 10 interpretations of the comment and 4 likely
+wrong facts). A fixed review step drops these, and also drops any clause
+claiming a voice line, quote or catchphrase, since those cannot be checked
+and a set phrase hints at humour. The review kept 1,100 of 1,129 clauses. In
+15 comments the dropped clauses were the whole gloss, so 299 of the 900
+comments (284 with nothing to gloss, plus these 15) have no gloss. A final
+scan found no humour words left. A spot-check of 30 random League of Legends
+glosses, done after labelling but not by an independent checker, found no
+leaks or errors; the Dota 2 and TF2 glosses rest on the two full reviews.
 
 The glossed input is the comment, the word "context", then the gloss, passed
-through the same normalisation as everything else. Both baselines scored the
-glossed text with exactly the same settings as the plain text; RoBERTa was
-not retrained.
+through the same normalisation as everything else, so the "term: definition"
+punctuation is stripped and the detectors are not told that the gloss is
+helper text. Both baselines scored the glossed text with exactly the same
+settings as the plain text; RoBERTa was not retrained.
 
 ## Gap-table reading
 
-Tables: `results/gap.md`, `results/gap_random.md`, `results/gap_unanimous.md`.
+Tables: `results/gap.md`, `results/gap_random.md`, `results/gap_unanimous.md`,
+`results/gap_mcc.md`, `results/gap_diffs.md`.
 
 Every detector loses a large part of its HaHackathon F1 on gaming Reddit.
 Pooled over the three gaming communities, F1 falls from 0.845 to 0.505 for
 THInC (gap −0.340), from 0.937 to 0.492 for RoBERTa (−0.444) and from 0.961
 to 0.632 for the zero-shot LLM (−0.329). Every gap's 95% CI excludes zero,
 in every gaming community. The worst cell is RoBERTa on r/tf2 (0.429,
-gap −0.508). The LLM is the strongest detector on every Reddit set, and
-the most robust: its gaming gap is the smallest even though it was the best
-on HaHackathon.
+gap −0.508). The LLM is the strongest detector on every Reddit set. Its
+gaming gap is smaller than RoBERTa's (difference 0.115 [0.062, 0.169]) but
+about the same as THInC's (0.011 [−0.036, 0.058]), so it keeps its lead
+rather than losing less.
 
-These F1s have to be read against the humour base rate. Only 35% of the
-gaming comments are humorous, and labelling every comment a joke already
-scores F1 = 0.522. RoBERTa (0.492) and THInC (0.505) fall *below* that
-trivial baseline on gaming; only the LLM (0.632) clears it. The same holds
-on the random half alone, where pre-screened comments are removed and the
-base rate drops to 25% (all-joke F1 0.399; THInC 0.389, RoBERTa 0.427, LLM
-0.595). Length is not the cause: on HaHackathon items of 6–35 words, the
-same length as the Reddit comments, every detector scores within 0.011 of
-its full HaHackathon F1.
+Part of every gap is the base rate, not the detector. 35% of the sampled
+gaming comments are humorous, against 61% on HaHackathon, and labelling
+every comment a joke already scores F1 = 0.522. If each detector kept its
+HaHackathon true- and false-positive rates, the lower base rate alone would
+bring its gaming F1 to 0.722 (THInC), 0.883 (RoBERTa) and 0.914 (LLM). So the
+base rate explains 0.12, 0.05 and 0.05 of the three gaps, and worse detection
+the rest (0.22, 0.39 and 0.28). MCC, which depends much less on the base
+rate, tells the same story: it falls from 0.58, 0.84 and 0.90 on HaHackathon
+to 0.08, 0.20 and 0.39 on gaming. THInC is close to chance on every Reddit
+set (gaming MCC 0.08, balanced accuracy 0.54, AUC 0.59; MCC 0.06 and 0.05
+on the two controls).
 
-**The controls sit in between.** r/Jokes and r/funny drop much less than the
-gaming sets but still a lot: gaps of −0.18 to −0.29 (THInC 0.628 and 0.645,
-RoBERTa 0.673 and 0.652, LLM 0.778 and 0.745). So most of the drop comes
-from moving to Reddit at all, and gaming adds a further 0.13–0.17 on top
-(pooled gaming gap minus the average control gap: THInC 0.13, RoBERTa 0.17,
-LLM 0.13). Even on the controls, THInC and RoBERTa score below the all-joke
-F1 (0.693 on r/Jokes, 0.737 on r/funny), while the LLM is above it on
-r/Jokes and level with it on r/funny. Gaming communities therefore behave
-like an extreme case of Reddit, not like HaHackathon.
+Against the trivial baseline, THInC (0.505) and RoBERTa (0.492) fall *below*
+the all-joke F1 of 0.522 on gaming, and only the LLM (0.632) clears it. On
+the random half alone, where the pre-screen plays no part and the base rate
+is 25% (all-joke F1 0.399), THInC stays below the trivial baseline (0.389),
+RoBERTa is just above it (0.427, CI [0.351, 0.498] includes 0.399), and the
+LLM is well above it (0.595). Length is not the cause: on HaHackathon items
+of 6–35 words, the same length as the Reddit comments, every detector scores
+within 0.011 of its full HaHackathon F1.
 
-The gap is not an artefact of disputed labels. On the shared comments all
-three annotators labelled the same way, the pooled gaming F1 is 0.412
-(THInC), 0.465 (RoBERTa) and 0.704 (LLM), with every gap's CI still below
-zero. That subset is small (79 gaming comments, 19
-humorous), so its CIs are wide.
+**Gaming vs the controls.** r/Jokes and r/funny drop less than the gaming
+sets in F1 (gaps −0.18 to −0.29; THInC 0.628 and 0.645, RoBERTa 0.673 and
+0.652, LLM 0.778 and 0.745), but much of the extra gaming drop is the lower
+humour rate. Labelling everything a joke already scores 0.17 and 0.22 less
+on gaming than on r/Jokes and r/funny, about as much as any detector's extra
+drop (F1 0.11–0.18 lower on gaming). In MCC, gaming sits between the two
+controls for every detector (LLM 0.39 against 0.47 on r/Jokes and 0.31 on
+r/funny; RoBERTa 0.20 against 0.26 and 0.15; THInC 0.08 against 0.06 and
+0.05), and no gaming-minus-control difference is significant. So the large
+drop comes from moving from HaHackathon to Reddit comments. Gaming comments
+are about as hard as other conversational Reddit humour, and their lower F1
+mostly reflects how rarely they are jokes. Even on the controls, THInC and
+RoBERTa score below the all-joke F1 (0.693 on r/Jokes, 0.737 on r/funny),
+while the LLM is above it on r/Jokes and level with it on r/funny.
+
+The labels limit how high any detector can score. Annotators agree only
+moderately on gaming comments (F1 between two annotators 0.547, Fleiss' κ
+0.35 on `funny`), so no detector could reach HaHackathon-level F1 against
+these labels; the accent analysis compares the detectors with the
+annotators directly. The direction of the gap does not depend on disputed
+labels: on the 79 shared gaming comments all three annotators labelled the
+same way (19 humorous, base rate 0.24), every gap's CI still lies below zero
+(F1 0.412 for THInC, 0.465 for RoBERTa and 0.704 for the LLM). The subset is
+too small to say more.
