@@ -233,7 +233,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - ✅ Gloss placement: `text_gloss` = comment + " context " + normalized gloss, or the comment alone when there's nothing to gloss.
     - ✅ The full run scans every gloss for humour words (joke, funny, meme, sarcasm, mock…) and lists any matches for review.
     - ✅ A full review of the first run (every gloss read against its comment) led to a tighter prompt, and all 900 were regenerated.
-    - ✅ A second full review flagged 15 clauses (1 leak, 11 interpretations, 3 wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
+    - ✅ A second full review flagged 15 clauses (1 leak, 10 interpretations, 4 likely wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
     - ✅ Final checks: 0 flagged clauses left, 0 phrase claims, and the only humour-word hit is "troll" in "trundle: playable troll champion" (the champion's race). Gemini's original text is kept in `gloss_raw`.
     - ✅ C1 and C2 gloss predictions done.
     - ✅ Spot-check: Alex checked 30 League glosses after finishing his main sheet: 0 leaks, 0 wrong facts. The group agreed to skip a second-person check; Dota 2 and TF2 accuracy rests on the two full reviews above. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
@@ -247,16 +247,16 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - A second person (Track B, or A if B is busy) has spot-checked 30 random glosses for leaks, and the leak count is reported. More than 2 leaks means fixing the prompt and regenerating.
     - The file is announced to Track B.
 
-- [ ] **C4. Accent analysis: in-group split and gloss result**
-  - **Status (Nov 30):** drafted in `report/accent_analysis.md`, waiting for review. `scripts/accent.py` adds three tables: human agreement as F1 next to the detectors (`results/human_f1.md`), what the gloss does to the predictions (`results/gloss_effects.md`) and the comments all three detectors got wrong (`results/error_pool.csv`). Verdict: the accent is not missing knowledge. The loss isn't concentrated in in-group comments, and glosses win none of it back.
+- [x] **C4. Accent analysis: in-group split and gloss result**
+  - **Status (Dec 1):** done: `report/accent_analysis.md`. `scripts/accent.py` writes the extra tables it cites: in-group rates and differences by half (`results/ingroup_rates.md`, `ingroup_diffs.md`), gloss difference-in-differences and changed predictions vs random (`gloss_did.md`, `gloss_flips.md`), gloss effects, human agreement (`human_f1.md`, `human_compare.md`) and the error pool. Revised after an adversarial review: MCC next to F1, a split by random vs pre-screened half, and a planned in-group-vs-placebo test. **Verdict:** missing knowledge plays at most a minor part. There is no consistent in-group penalty, and glosses win nothing back on net. The one sign of knowledge is more false alarms on in-group comments, plus a post-hoc hint that the LLM's gloss changes beat random ones.
   - **Done when:**
     - The in-group split and gloss tables (from A3) each have a short reading: is the loss concentrated in in-group items, and does the gloss win back a significant part of it compared with the placebo on non-in-group items?
     - There is a one-paragraph verdict on "the accent is missing knowledge, not a different humour mechanism".
     - Error examples: about 5 per gaming community (false negatives and false positives, with in-group and non-in-group items both shown), each with a one-line explanation.
     - This is written up as the accent-analysis section of the report.
 
-- [ ] **C5. Write-up: baselines section**
-  - **Status (Nov 30):** drafted in `report/baselines.md` (setup of RoBERTa, the zero-shot LLM and the gloss condition, plus the gap-table reading), waiting for review.
+- [x] **C5. Write-up: baselines section**
+  - **Status (Dec 1):** done: `report/baselines.md` (setup of RoBERTa, the zero-shot LLM and the gloss condition, plus the gap-table reading). New tables `results/gap_mcc.md` and `results/gap_diffs.md` add MCC, balanced accuracy, AUC, the F1 expected from base rate alone, gaming-minus-control differences and detector-vs-detector gap differences. **Reading:** the big drop is HaHackathon to Reddit. In MCC, gaming sits between r/Jokes and r/funny, so its lower F1 mostly reflects a lower humour rate.
   - **Done when:** the report describes how both baselines were set up and has the gap-table reading: how large the drop is, for which detector and which community, and whether r/Jokes and r/funny behave like HaHackathon or like the gaming sets.
 
 ---
