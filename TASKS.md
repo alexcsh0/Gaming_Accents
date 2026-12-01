@@ -16,7 +16,7 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (Alex, Nov 30):** accent-analysis tables (`scripts/accent.py`: `results/human_f1.md`, `results/gloss_effects.md`, `results/error_pool.csv`) · baselines and accent-analysis drafts (`report/baselines.md`, `report/accent_analysis.md`).
 
-**Checked (Nov 30):** `evaluate.py --self-test` passes; rerunning `evaluate.py`, `agreement.py main` and `accent.py` reproduces every committed table exactly; all four prediction files have 3,396 rows, no NaN, and cover every labelled id.
+**Checked (Dec 1):** every script compiles; `evaluate.py --self-test` passes; rerunning `evaluate.py`, `agreement.py pilot` and `main`, `finalize.py --check`, `accent.py`, `gloss.py --review-only`, `roberta.py` (saved model) and `zeroshot.py` (from its cache, no API calls) reproduces every committed file exactly. Not rerun here: `clean.py` and `normalize.py` (need `data/raw/`) and the THInC scripts (need the trained model in `models/`, which only Parmveer has).
 
 **Waiting on:** THInC per-theory write-up (B5) · review of the C4 and C5 drafts · shared report sections (R1) · presentation (R2) · README (H1).
 
@@ -99,13 +99,13 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 - [x] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
   - ✅ Confirmed and implemented. `evaluate.py` produces `results/gap.md` (full set) and `results/gap_random.md` (random half), both with the base rate and all-joke F1. The data-section draft uses the full sets as headline values.
 - [x] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
-  - ✅ Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
+  - Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
 - [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
-  - ✅ Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
+  - Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
 - [x] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
   - ✅ Track B and C both use a fixed 0.5 (see C1).
 - [x] **D6. Track owners.** Alex and Parmveer pick Track B or C.
-  - ✅ Alex has Track C, Parmveer has Track B.
+  - Alex has Track C, Parmveer has Track B.
 - [x] **D7. THInC stays in (B1, Nov 30):** the full pipeline ran on 20 new gaming comments with no failures. The Llama-2 feature group was skipped as specified in the proposal.
 
 ---
@@ -199,12 +199,12 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [x] **C1. RoBERTa baseline**
   - **Status (Nov 28):** done (`scripts/roberta.py`, `predictions/roberta.csv`, `predictions/roberta_meta.json`).
-    - ✅ Trained on normalized HaHackathon. Best dev epoch: 1 of 4. Training took 8 min on the Mac's GPU, seed 419; all settings are in the meta file.
-    - ✅ HaHackathon test F1 **0.9366** at threshold 0.5.
-    - ✅ `plain` predictions for all 1,000 HaHackathon + 1,496 sample ids.
-    - ⚠️ D5: uses a fixed 0.5 threshold. Tuning on dev picked 0.2, which gained +0.002 dev F1 and lost test F1. The tuned value is recorded in the meta file.
-    - ✅ Compared with the THInC paper's RoBERTa benchmark: **0.943** (Table 1: humorous-class F1 on the HaHackathon test set, `roberta-large`, 10 epochs, text format not stated). Ours is 0.9366 with `roberta-base` on stripped text, 0.006 lower, which is consistent with the smaller model and the missing punctuation. The THInC ensemble itself scores 0.851. Source: arXiv 2409.01232.
-    - ✅ `gloss` predictions for all 900 glossed gaming comments; `predictions/roberta.csv` now has 3,396 rows.
+    - Trained on normalized HaHackathon. Best dev epoch: 1 of 4. Training took 8 min on the Mac's GPU, seed 419; all settings are in the meta file.
+    - HaHackathon test F1 **0.9366** at threshold 0.5.
+    - `plain` predictions for all 1,000 HaHackathon + 1,496 sample ids.
+    - D5: uses a fixed 0.5 threshold. Tuning on dev picked 0.2, which gained +0.002 dev F1 and lost test F1. The tuned value is recorded in the meta file.
+    - Compared with the THInC paper's RoBERTa benchmark: **0.943** (Table 1: humorous-class F1 on the HaHackathon test set, `roberta-large`, 10 epochs, text format not stated). Ours is 0.9366 with `roberta-base` on stripped text, 0.006 lower, which is consistent with the smaller model and the missing punctuation. The THInC ensemble itself scores 0.851. Source: arXiv 2409.01232.
+    - `gloss` predictions for all 900 glossed gaming comments; `predictions/roberta.csv` now has 3,396 rows.
   - Fine-tune `roberta-base` on normalized HaHackathon train; choose epochs and threshold on dev (D5).
   - **Done when:**
     - In-domain F1 on normalized HaHackathon test is reported; it should be in the range the THInC paper reports for its RoBERTa benchmark, and any difference is explained.
@@ -213,11 +213,11 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [x] **C2. Zero-shot LLM detector**
   - **Status (Nov 28):** done (`scripts/zeroshot.py`, `predictions/llm.csv`, `llm_raw.csv`, `llm_meta.json`).
-    - ✅ Model `claude-sonnet-5-5` at effort `low`, run through the Batch API with no fallback model. Temperature can't be set on current Claude models, so all raw answers are saved instead.
-    - ✅ Prompt is in the script word for word (guide Q1); text only, no community name.
-    - ✅ HaHackathon test F1 **0.9607**.
-    - ✅ `plain` predictions for all 2,496 ids: 0 refusals, 0 missing, 0 retries. Cost about $1.50; the batch id is in the meta file.
-    - ✅ `gloss` predictions for all 900 glossed gaming comments (0 refusals, 0 missing); `predictions/llm.csv` now has 3,396 rows. Total Claude cost about $2.06 over two batches.
+    - Model `claude-sonnet-5-5` at effort `low`, run through the Batch API with no fallback model. Temperature can't be set on current Claude models, so all raw answers are saved instead.
+    - Prompt is in the script word for word (guide Q1); text only, no community name.
+    - HaHackathon test F1 **0.9607**.
+    - `plain` predictions for all 2,496 ids: 0 refusals, 0 missing, 0 retries. Cost about $1.50; the batch id is in the meta file.
+    - `gloss` predictions for all 900 glossed gaming comments (0 refusals, 0 missing); `predictions/llm.csv` now has 3,396 rows. Total Claude cost about $2.06 over two batches.
     - D4 in practice: Claude is the detector, and the glosses come from Gemini (see C3).
   - The prompt uses the labelling guide's Q1 definition: the author's *intent* to be funny, not whether it is funny.
   - The model sees only the text (no community name), like the other detectors, using the model chosen in D4.
@@ -228,16 +228,15 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 - [x] **C3. Jargon glosses** (do this first; it needs no labels, and B4 waits on it)
   - **Status (Nov 29):** done. `data/gloss/glosses.csv` has all **900** glosses.
-    - ✅ Model `gemini-3.5-flash`: Gemini, so not the detector's model. In trials, Flash-Lite (the pre-screen model) got community nicknames wrong and started explaining comments.
-    - ✅ The prompt went through 3 trial rounds on gaming comments *outside* the sample, including likely jokes. Final rules: game and community terms only (no places, usernames or general slang); leave out unsure terms; use the early-2016 meaning; no humour words; never explain the comment.
-    - ✅ Gloss placement: `text_gloss` = comment + " context " + normalized gloss, or the comment alone when there's nothing to gloss.
-    - ✅ The full run scans every gloss for humour words (joke, funny, meme, sarcasm, mock…) and lists any matches for review.
-    - ✅ A full review of the first run (every gloss read against its comment) led to a tighter prompt, and all 900 were regenerated.
-    - ✅ A second full review flagged 15 clauses (1 leak, 10 interpretations, 4 likely wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
-    - ✅ Final checks: 0 flagged clauses left, 0 phrase claims, and the only humour-word hit is "troll" in "trundle: playable troll champion" (the champion's race). Gemini's original text is kept in `gloss_raw`.
-    - ✅ C1 and C2 gloss predictions done.
-    - ✅ Spot-check: Alex checked 30 League glosses after finishing his main sheet: 0 leaks, 0 wrong facts. The group agreed to skip a second-person check; Dota 2 and TF2 accuracy rests on the two full reviews above. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
-    - ⚠️ `data/gloss/glosses.csv` explains jargon in comments everyone is about to label: don't open it until your main sheet is done.
+    - Model `gemini-3.5-flash`: Gemini, so not the detector's model. In trials, Flash-Lite (the pre-screen model) got community nicknames wrong and started explaining comments.
+    - The prompt went through 3 trial rounds on gaming comments *outside* the sample, including likely jokes. Final rules: game and community terms only (no places, usernames or general slang); leave out unsure terms; use the early-2016 meaning; no humour words; never explain the comment.
+    - Gloss placement: `text_gloss` = comment + " context " + normalized gloss, or the comment alone when there's nothing to gloss.
+    - The full run scans every gloss for humour words (joke, funny, meme, sarcasm, mock…) and lists any matches for review.
+    - A full review of the first run (every gloss read against its comment) led to a tighter prompt, and all 900 were regenerated.
+    - A second full review flagged 15 clauses (1 leak, 10 interpretations, 4 likely wrong facts) plus unverifiable "voice line / catchphrase" claims. A review step in `scripts/gloss.py` now drops those, recorded in `data/gloss/review_drops.csv`. It kept 1,100 of 1,129 clauses, and 299 of 900 glosses are empty.
+    - Final checks: 0 flagged clauses left, 0 phrase claims, and the only humour-word hit is "troll" in "trundle: playable troll champion" (the champion's race). Gemini's original text is kept in `gloss_raw`.
+    - C1 and C2 gloss predictions done.
+    - Spot-check: Alex checked 30 League glosses after finishing his main sheet: 0 leaks, 0 wrong facts. The group agreed to skip a second-person check; Dota 2 and TF2 accuracy rests on the two full reviews above. Known weak spot: a few person-identity claims (nicknames, coaches, players) that couldn't be verified.
   - Generate a gloss for **every** gaming item (900), not just in-group ones. Only the in-group ones are tested, but having them all removes the wait for labels and gives the placebo control.
   - The gloss is one line defining game or community terms only. If the comment has no jargon, the gloss is empty. Use the gloss model from D4.
   - Glosses must **not** explain the joke, say whether the comment is funny, or paraphrase it.
@@ -288,4 +287,4 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 ## 10. Housekeeping (low priority)
 
-- [ ] **H1.** README lists the run order of the scripts and where to download the raw data, since `data/raw/` is gitignored. **Done when:** a teammate can rebuild `data/clean/` from the README alone.
+- [x] **H1.** README lists the run order of the scripts and where to download the raw data, since `data/raw/` is gitignored. **Done when:** a teammate can rebuild `data/clean/` from the README alone.
