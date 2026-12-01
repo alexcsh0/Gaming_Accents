@@ -1,6 +1,6 @@
 # Gaming Accents: Task List
 
-Status as of 2026-11-28. Source documents: the project proposal and the labelling guide (PDFs, not in git).
+Status as of 2026-11-30. Source documents: the project proposal and the labelling guide (PDFs, not in git).
 
 This is the single place that says what is left, who owns it, and what "done" means. Tick a box only when every "done when" line under it is true.
 
@@ -10,30 +10,21 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (Brendon, Nov 25):** Reddit data cleaned (`scripts/clean.py`) · HaHackathon put in the same stripped format (`scripts/normalize.py`) · LLM pre-screen (`scripts/prescreen.py`) · frozen sample of 1,496 items (`scripts/sample.py`, `data/samples/sample.csv`) · pilot and main labelling sheets (`labels/`) · agreement script (`scripts/agreement.py`) · labelling guide draft.
 
-**Not started:** every label sheet is empty · no detector has been run · no evaluation code.
+**Done (all three, by Nov 30):** pilot labelled (κ on funny 0.69) · all three main sheets labelled, no blanks · RoBERTa and zero-shot LLM predictions, plain and gloss (Track C) · glosses for all 900 gaming comments (C3) · THInC go/no-go passed (B1) · THInC retrained and predictions generated (B2–B4) · per-theory F1 and feature/contribution-shift artifacts generated (B5 analysis, report write-up pending).
+
+**Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table, including THInC (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
+
+**Waiting on:** THInC per-theory write-up (B5) · accent-analysis and baseline write-ups (C4, C5) · report and slides.
+
+**Main-round agreement on `funny` is low:** Fleiss' κ 0.35 overall, below 0.6 in every community (r/DotA2 0.11). Decision: option (a), see A4.
 
 **Do we still have to label by hand? Yes.** The hand-labelled test set is objective 1 and the ground truth for everything else. The LLM pre-screen flags only decided which comments got sampled. They must never become labels: that would be circular, and the zero-shot LLM is one of the detectors being tested.
 
 ---
 
-## Do this now: the pilot (all three, blocks all labelling)
+## The pilot (done)
 
-Brendon built the sheets. They are waiting on us. Nothing in `labels/` has been filled in yet, and the main round can't start until the pilot is done.
-
-1. **Each person, alone (about 30 min):** open `labels/pilot_<your name>.csv` in a spreadsheet and fill in all 50 rows, using the labelling guide:
-   - `funny`: 1 if the author is trying to be funny, 0 if not
-   - `ingroup`: 1 if it needs game or community knowledge to understand, 0 if not. Fill this in for every row, funny or not.
-   - `unsure`: 1 if you're genuinely torn on either label, otherwise leave it blank
-   - `notes`: optional. To skip an item (it targets a real named person, isn't in English, or can't be read), write `skip` and leave both labels blank.
-   - Never edit `id`, `community` or `text`, and never delete rows.
-   - Don't discuss items or look at anyone else's sheet until all three are done.
-2. **Save as CSV, keeping the same file name, and commit it.**
-3. **Brendon:** run `python scripts/agreement.py pilot`. It prints κ for each pair and writes `labels/pilot_disagreements.csv`.
-4. **All three, together (about 1 hour):** go through every disagreement, agree on the right label, and add a rule to the guide for each one (see A2).
-   - `funny` κ ≥ 0.6: the guide is final. Start the main sheets (`labels/sheet_<name>.csv`, about 665 rows each).
-   - `funny` κ < 0.6: tighten the rules and label 30 new pilot items, then check again.
-
-**Done when:** all three pilot sheets are committed with no blank labels, the meeting has happened, κ is recorded in the guide, and the main sheets are open.
+All three labelled the 50 pilot items alone and committed their sheets. Pairwise κ on `funny`: 0.92, 0.54 and 0.61 (Fleiss' 0.69); on `ingroup`: 0.64, 0.76 and 0.80 (Fleiss' 0.73). That passed the 0.6 threshold, so the main round went ahead without a re-pilot. κ is recorded in the guide; a short meeting agreed the pilot was fine and added no rules (A2).
 
 ---
 
@@ -99,27 +90,32 @@ Agree on these once and don't change them without telling everyone. With these f
 
 Each item has a recommendation so the meeting can just confirm it. Record the outcomes here.
 
-- [ ] **D1. Is r/funny a sixth test set?** It is not in the proposal, but `sample.py` already includes it. *Recommend: keep it.* Two non-gaming Reddit sets separate "Reddit style" from "gaming accent". Report it as a deviation from the proposal.
-- [ ] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
+- [x] **D1. Is r/funny a sixth test set?** It is not in the proposal, but `sample.py` already includes it. *Recommend: keep it.* Two non-gaming Reddit sets separate "Reddit style" from "gaming accent". Report it as a deviation from the proposal.
+  - ✅ Kept. Every results table includes it, and the data section lists it as a deviation.
+- [x] **D2. Which items count for the headline F1?** Half of each gaming and r/funny sample was picked by the pre-screen, which raises the share of humour, and F1 depends on that share. *Recommend: headline numbers on the full set; a robustness row on the `random` half only; and the humour base rate reported next to every F1.*
+  - ✅ Confirmed and implemented. `evaluate.py` produces `results/gap.md` (full set) and `results/gap_random.md` (random half), both with the base rate and all-joke F1. The data-section draft uses the full sets as headline values.
 - [x] **D3. How are main-round disagreements resolved?** *Recommend: compute κ on the raw pairs first. Then the third person (the one not in that pair) decides each disagreement without seeing who said what.* Dropping disagreements would leave only the easy items. An item is dropped if either annotator marked it `skip`.
   - ✅ Group decision, to cut the work to ~665 rows each: 50 items per community (25 random + 25 pre-screened; 50 for r/Jokes) are labelled by all three, and the majority decides. κ comes from these 250. Every other item has one label. An item is dropped if anyone marked it `skip`. Optional before the paper (Dec 10): add second labels to the single-label items. Report the single labels as a limitation.
 - [x] **D4. Which LLMs?** The zero-shot detector must **not** be a Gemini model, because Gemini helped choose the sample. *Recommend: one non-Gemini model for the zero-shot detector, and a different model for writing glosses (so the detector isn't helped by its own explanations).* Record exact model IDs and settings.
   - ✅ Settled by Track C: Claude Sonnet (`claude-sonnet-5-5`) is the zero-shot detector, and Gemini (`gemini-3.5-flash`) writes the glosses. Current Claude models don't accept a temperature setting, so the meta file records the effort level instead.
-- [ ] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
-  - Track C uses a fixed 0.5 (see C1). Still open for THInC (Track B).
+- [x] **D5. How are decision thresholds set?** *Recommend: 0.5, or tuned on HaHackathon **dev** only. Never tune on any community set.*
+  - ✅ Track B and C both use a fixed 0.5 (see C1).
 - [x] **D6. Track owners.** Alex and Parmveer pick Track B or C.
   - ✅ Alex has Track C, Parmveer has Track B.
+- [x] **D7. THInC stays in (B1, Nov 30):** the full pipeline ran on 20 new gaming comments with no failures. The Llama-2 feature group was skipped as specified in the proposal.
 
 ---
 
 ## 5. Track A: Data & evaluation (Brendon)
 
-- [ ] **A1. Finish the pilot setup**
+- [x] **A1. Finish the pilot setup**
+  - **Status (Nov 30):** done. Re-pilot command: `python scripts/pilot.py --repilot --annotators Alex Brendon Parmveer` writes 30 new items (never from the main sample, the pilot or an earlier re-pilot) to `data/samples/repilot.csv` and `labels/repilot_<name>.csv`; `python scripts/agreement.py repilot` scores it. Tested with `--out-dir` into a throwaway folder (output discarded). r/tf2 has no flagged comments left, so its re-pilot items are all random. The original pilot still reproduces exactly from its seed. Not needed so far: pilot κ on funny was 0.69.
   - Make sure everyone has the pilot sheets and the guide.
   - Add a script option that builds a 30-item re-pilot: new items only, excluding the main sample and the current pilot. This is in case κ < 0.6.
   - **Done when:** the three pilot sheets are with annotators, and the re-pilot command exists and has been tested (its output can be thrown away).
 
-- [ ] **A2. Pilot agreement and meeting**
+- [x] **A2. Pilot agreement and meeting**
+  - **Status (Nov 30):** pilot κ: funny 0.92 / 0.54 / 0.61 pairwise (Fleiss 0.69), ingroup 0.64 / 0.76 / 0.80 (Fleiss 0.73). Main labelling has started and finished. Done: κ is recorded in the guide. A short pilot meeting agreed the pilot was fine and added no rules; the guide notes this, and the main round used it as drafted.
   - Run `python scripts/agreement.py pilot`, then go through every disagreement together.
   - **Done when:**
     - Pairwise κ for `funny` and `ingroup` is recorded in the guide.
@@ -129,7 +125,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - The final guide (v1) is shared and main labelling has started.
   - Note: the pilot's r/Jokes items are post titles, often with no punchline. Don't write r/Jokes rules from those items alone.
 
-- [ ] **A3. Evaluation script** (write it on dummy files in the §3 formats; no need to wait for anything)
+- [x] **A3. Evaluation script** (write it on dummy files in the §3 formats; no need to wait for anything)
+  - **Status (Nov 30):** done, and rerun on the real test set after THInC outputs existed. `python scripts/evaluate.py` now writes the gap, gap_random, gap_no_unsure, gap_unanimous, ingroup, gloss and theories tables (.csv + .md) to `results/`, including THInC in all applicable tables. `python scripts/evaluate.py --self-test` builds dummy files in the §3 formats and asserts that a perfect predictor gets F1 = 1 (CI [1, 1]), a constant-0 predictor gets 0, F1 matches scikit-learn, and a missing labelled id fails. It also reports HaHackathon on its 6–35-word subset and a pooled gaming row. The real run used 10,000 resamples.
   - Input: the gold test set, `data/clean/hahackathon_test.csv` and `predictions/*.csv`.
   - Output:
     - **Gap table:** F1 for the humorous class, with a 95% bootstrap CI (≥ 10,000 resamples, items resampled within each test set), for 3 detectors × 6 test sets. Also n, humour base rate, and the gap from HaHackathon with its own CI.
@@ -142,16 +139,20 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - It runs on the dummy data, and a hand-checked case (a perfect predictor gets F1 = 1, a constant-0 predictor gets F1 = 0) passes as an assert.
     - It fails loudly if any prediction file is missing a labelled id.
 
-- [ ] **A4. Main-round agreement report**
+- [x] **A4. Main-round agreement report**
+  - **Status (Nov 30):** done. `python scripts/agreement.py main` runs with no warnings and writes `results/agreement_main.csv` / `.md`. Fleiss' κ on `funny` (250 shared items): LoL 0.51, r/funny 0.38, r/Jokes 0.33, TF2 0.29, Dota 2 0.11; all 0.35. On `ingroup`: 0.67 overall. **Every community misses κ ≥ 0.6.** Every community meets ≥ 60 humorous items (93–175). 0 skipped; 0.4% of items marked unsure.
+  - ✅ **Decision (Nov 30): option (a).** Report low κ as a limitation, and add a robustness table on the shared items all three agreed on (`results/gap_unanimous.md`, written by `evaluate.py`). It is small (131 items, 46 humorous; Dota 2 has 2), so read the pooled gaming row (79 items, 19 humorous). A qualitative look at the disagreements may follow after the presentation.
   - **Done when:** `python scripts/agreement.py main` runs with no warnings (no blank or invalid cells), and a table in `results/` gives, per community, κ for `funny` and `ingroup`, the number of items, the number skipped, the share marked unsure, and the number of agreed-humorous items. Each community is checked against the proposal targets (κ ≥ 0.6; ≥ 60 humorous items), and any community that misses is named, with what we do about it.
 
-- [ ] **A5. Adjudicate and freeze the gold test set**
+- [x] **A5. Adjudicate and freeze the gold test set**
+  - **Status (Nov 30):** done. `python scripts/finalize.py` wrote `data/final/testset.csv`: 1,496 items, 0 skipped, 650 humorous. Per community (items / humorous / in-group): LoL 300 / 109 / 214, Dota 2 300 / 116 / 211, TF2 300 / 93 / 181, r/Jokes 296 / 157 / 17, r/funny 300 / 175 / 15. **Frozen as of Nov 30.** From now on it changes only with a note here saying why.
   - **Done when:**
     - Shared items take the majority of three; all other items take their one label (D3).
     - `data/final/testset.csv` exists in the §3 format: one row per non-skipped item, no blank labels, ids matching `sample.csv`.
     - It is committed and announced as frozen. After this, it changes only with a note here saying why.
 
-- [ ] **A6. Write-up: Data section**
+- [x] **A6. Write-up: Data section**
+  - **Status (Nov 30):** done: `report/data_section.md`, checked against the data, with every number filled in. Cleaning-stage counts are in `data/clean/cleaning_counts.csv` (`python scripts/clean.py --counts-only`).
   - **Done when:** the report has the sources, the cleaning steps with row counts at each stage, the sampling design (random vs pre-screened halves, census for r/Jokes), the annotation procedure, κ, the adjudication method, the final counts per community, and the ethics handling (usernames dropped, skip rule).
 
 ---
@@ -159,10 +160,12 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 ## 6. Track B: THInC & humour theories
 
 - [x] **B1. THInC go/no-go** (do this first; it is the biggest technical risk)
+  - **Status (Nov 30):** passed. The smoke/feature run processed 20 gaming comments (7 League of Legends, 7 Dota 2, 6 TF2) outside the frozen/pilot samples. The 164-column Llama-free feature layout produced finite features for every item with no exceptions or unexpected NaNs (`results/thinc_b1_report.json`). The supporting 20-item series and feature artifacts are `predictions/thinc_b1_series.json` and `predictions/thinc_b1_features.csv`.
   - Run THInC's feature step on **new text**: 20 gaming comments from `data/clean/`, skipping the Llama-2 feature group as the proposal says.
   - **Done when:** either (a) features come out for all 20 with no manual fixes, and the decision "THInC stays in" is written in §4, or (b) the failure is documented in one paragraph (what breaks and why it can't be fixed in reasonable time) and the fallback is announced to the group.
 
-- [ ] **B2. Retrain THInC on normalized text**
+- [x] **B2. Retrain THInC on normalized text**
+  - **Status (Nov 30):** done. The normalized THInC model reached HaHackathon test F1 **0.8449** at threshold 0.5 (`results/thinc_b2_normalized.json`); the original-format reference reached **0.8476** (`results/thinc_b2_original.json`). The paper reference is 0.8508. The trained normalized bundle is `models/thinc_normalized.pkl.gz`.
   - All test text is lowercased with punctuation stripped. If THInC is trained on original-format text, part of any gap is just formatting.
   - Compute features on `data/clean/hahackathon_train.csv` (normalized `text` column) and retrain the four theory classifiers and the ensemble.
   - **Done when:**
@@ -170,13 +173,16 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - The decision threshold follows D5.
     - Anything that differs from the paper's setup is listed.
 
-- [ ] **B3. THInC predictions**
+- [x] **B3. THInC predictions**
+  - **Status (Nov 30):** done. `predictions/thinc.csv` and `predictions/thinc_theories.csv` each contain **3,396** rows covering 1,000 HaHackathon IDs, 1,496 Reddit plain IDs, and 900 gaming gloss IDs. There are no missing rows or NaN scores.
   - **Done when:** `predictions/thinc.csv` and `predictions/thinc_theories.csv` cover all 1,496 sample ids plus the 1,000 HaHackathon test ids for the `plain` condition, in the §3 formats, with no missing rows.
 
-- [ ] **B4. THInC on glossed text** (needs `data/gloss/glosses.csv` from C3)
+- [x] **B4. THInC on glossed text** (needs `data/gloss/glosses.csv` from C3)
+  - **Status (Nov 30):** done. Both THInC prediction files include gloss rows for all 900 gaming items.
   - **Done when:** `gloss` rows for every gaming item in C3's file are added to both prediction files.
 
 - [ ] **B5. Per-theory analysis**
+  - **Status (Nov 30):** analysis artifacts are complete: `scripts/evaluate.py` generated `results/theories.csv`; `scripts/thinc_feature_shift.py` generated `results/thinc_feature_shift.csv`, `results/thinc_feature_shift_summary.json`, `results/thinc_feature_shift.png`, `results/thinc_theory_score_shift.csv`, and `results/thinc_contribution_shift.png`. The missing part is the short reading, hypothesis verdict, and per-theory report section.
   - **Done when:**
     - The per-theory F1 table (from A3) has a short reading.
     - There is a feature-shift comparison: for each theory's most important features, how their values or contributions on each gaming set differ from HaHackathon (e.g. standardized mean difference), shown in at least one figure.
@@ -251,12 +257,13 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
 
 ## 8. Labelling (all three)
 
-- [ ] **L1. Pilot:** label `labels/pilot_<name>.csv` alone (50 rows, about 30 min). Don't discuss items until everyone is done.
+- [x] **L1. Pilot:** label `labels/pilot_<name>.csv` alone (50 rows, about 30 min). Don't discuss items until everyone is done.
   **Done when:** every row has `funny` and `ingroup` as 0/1, or `skip` in notes; the sheet is committed.
-- [ ] **L2. Pilot meeting:** see A2.
-- [ ] **L3. Main sheet:** label `labels/sheet_<name>.csv` (about 665 rows) in sittings of 150–250, following guide v1.
+- [x] **L2. Pilot meeting:** see A2. Held briefly: the pilot was agreed fine, no rules added.
+- [x] **L3. Main sheet:** label `labels/sheet_<name>.csv` (about 665 rows) in sittings of 150–250, following guide v1.
   **Done when:** no blank cells (agreement.py reports no warnings for your sheet); the sheet is committed. **Don't push a partly done main sheet.** The guide asks that nobody sees anyone else's labels until everyone has finished.
 - [ ] **L4. Second labels (optional, before Dec 10):** add a second label to single-label items if time allows (D3).
+  - Not planned: the group chose option (a) for low κ (see A4).
 
 ---
 

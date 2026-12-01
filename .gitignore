@@ -5,3 +5,5 @@ data/interim/
 thinc/
 __pycache__/
 models/
+labels/*_merged.csv
+labels/*_disagreements.csv

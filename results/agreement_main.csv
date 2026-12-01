@@ -1,0 +1,7 @@
+community,items,shared_items,skipped,unsure_share,kappa_funny,kappa_ingroup,gold_items,humorous,humorous_random_half,meets_kappa,meets_humorous
+dota2,300,50,0,0.01,0.109,0.529,300,116,48.0,False,True
+funny,300,50,0,0.0,0.38,-0.056,300,175,79.0,False,True
+jokes,296,50,0,0.007,0.331,-0.079,296,157,,False,True
+leagueoflegends,300,50,0,0.003,0.512,0.384,300,109,30.0,False,True
+tf2,300,50,0,0.0,0.294,0.562,300,93,34.0,False,True
+ALL,1496,250,0,0.004,0.347,0.667,1496,650,191.0,False,True

@@ -1,0 +1,140 @@
+{
+  "incongruity": {
+    "top_features": [
+      "joy_cid_ce",
+      "subjectivity_max_change",
+      "subjectivity_cid_ce",
+      "joy_max_change",
+      "sadness_cid_ce",
+      "optimism_cid_ce",
+      "sadness_ratio_crossings_0.5",
+      "optimism_ratio_crossings_0.5"
+    ],
+    "importance_share_of_top_k": 0.38704703176205946,
+    "mean_abs_smd_by_set": {
+      "leagueoflegends": 0.10502671870391117,
+      "dota2": 0.11873324480761281,
+      "tf2": 0.12006857748527434,
+      "funny": 0.19675476691956112,
+      "jokes": 0.1720760337446386
+    },
+    "share_of_top_features_with_ci_excluding_0": {
+      "leagueoflegends": 0.375,
+      "dota2": 0.5,
+      "tf2": 0.25,
+      "funny": 0.75,
+      "jokes": 0.5
+    },
+    "mean_theory_probability_diff_vs_haha": {
+      "leagueoflegends": -0.020172314519961265,
+      "dota2": -0.004368360089400225,
+      "tf2": -0.02537736099463861,
+      "funny": -0.028292999441133948,
+      "jokes": -0.020458247978015653
+    }
+  },
+  "surprise": {
+    "top_features": [
+      "offense_linear_fit_slope",
+      "attack_linear_fit_slope",
+      "offense_mean_second_derivative_central",
+      "ambiguity_linear_fit_stderr",
+      "adult_language_energy_ratio_by_chunks_seg_2_of_2",
+      "adult_language_first_location_of_minimum",
+      "attack_mean_second_derivative_central",
+      "morphosyntacticambiguity_mass_center"
+    ],
+    "importance_share_of_top_k": 0.4621221498318847,
+    "mean_abs_smd_by_set": {
+      "leagueoflegends": 0.17069977347831516,
+      "dota2": 0.2339837247557815,
+      "tf2": 0.16310030512733098,
+      "funny": 0.26395504065769115,
+      "jokes": 0.3039675100876837
+    },
+    "share_of_top_features_with_ci_excluding_0": {
+      "leagueoflegends": 0.5,
+      "dota2": 0.625,
+      "tf2": 0.5,
+      "funny": 0.625,
+      "jokes": 0.875
+    },
+    "mean_theory_probability_diff_vs_haha": {
+      "leagueoflegends": -0.010412412922083614,
+      "dota2": 0.02151303516818115,
+      "tf2": -0.0012730847699111703,
+      "funny": -0.005466123515128096,
+      "jokes": 0.009531972985880377
+    }
+  },
+  "superiority": {
+    "top_features": [
+      "hate_linear_fit_stderr",
+      "neutrality_abs_energy",
+      "offense_linear_fit_stderr",
+      "hate_agg_linear_trend",
+      "offense_agg_linear_trend",
+      "offense_linear_fit_slope",
+      "neutrality_mean_abs_change",
+      "hate_skewness"
+    ],
+    "importance_share_of_top_k": 0.5231519526975559,
+    "mean_abs_smd_by_set": {
+      "leagueoflegends": 0.21904169358693432,
+      "dota2": 0.3573913725660123,
+      "tf2": 0.2345590486214368,
+      "funny": 0.4161038337224272,
+      "jokes": 0.40558229868666185
+    },
+    "share_of_top_features_with_ci_excluding_0": {
+      "leagueoflegends": 0.75,
+      "dota2": 1.0,
+      "tf2": 0.625,
+      "funny": 0.875,
+      "jokes": 1.0
+    },
+    "mean_theory_probability_diff_vs_haha": {
+      "leagueoflegends": -0.004707622709938963,
+      "dota2": 0.003151124359225377,
+      "tf2": -0.03563048352173814,
+      "funny": -0.03736949137782175,
+      "jokes": -0.020947599858837207
+    }
+  },
+  "relief": {
+    "top_features": [
+      "hate_linear_fit_stderr",
+      "optimism_linear_fit_slope",
+      "anger_linear_fit_slope",
+      "joy_energy_ratio_by_chunks_seg_3_of_3",
+      "joy_energy_ratio_by_chunks_seg_0_of_3",
+      "optimism_energy_ratio_by_chunks_seg_3_of_3",
+      "optimism_skewness",
+      "joy_linear_fit_slope"
+    ],
+    "importance_share_of_top_k": 0.3362902515667478,
+    "mean_abs_smd_by_set": {
+      "leagueoflegends": 0.22817450056171568,
+      "dota2": 0.2152736874534642,
+      "tf2": 0.22047734882482867,
+      "funny": 0.23332826724303646,
+      "jokes": 0.25009060373723474
+    },
+    "share_of_top_features_with_ci_excluding_0": {
+      "leagueoflegends": 0.875,
+      "dota2": 0.625,
+      "tf2": 0.5,
+      "funny": 0.625,
+      "jokes": 0.625
+    },
+    "mean_theory_probability_diff_vs_haha": {
+      "leagueoflegends": 0.05925314429984663,
+      "dota2": 0.051336946947944884,
+      "tf2": 0.05213282508668737,
+      "funny": 0.03628716145533417,
+      "jokes": 0.05926578387750481
+    }
+  },
+  "top_k": 8,
+  "note": "plain condition; HaHackathon test n=1000; CIs not adjusted for multiple comparisons; interaction-term importance and contribution split equally between the two features"
+}
