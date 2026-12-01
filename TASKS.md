@@ -10,11 +10,11 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (Brendon, Nov 25):** Reddit data cleaned (`scripts/clean.py`) · HaHackathon put in the same stripped format (`scripts/normalize.py`) · LLM pre-screen (`scripts/prescreen.py`) · frozen sample of 1,496 items (`scripts/sample.py`, `data/samples/sample.csv`) · pilot and main labelling sheets (`labels/`) · agreement script (`scripts/agreement.py`) · labelling guide draft.
 
-**Done (all three, by Nov 30):** pilot labelled (κ on funny 0.69) · all three main sheets labelled, no blanks · RoBERTa and zero-shot LLM predictions, plain and gloss (Track C) · glosses for all 900 gaming comments (C3) · THInC go/no-go passed (B1).
+**Done (all three, by Nov 30):** pilot labelled (κ on funny 0.69) · all three main sheets labelled, no blanks · RoBERTa and zero-shot LLM predictions, plain and gloss (Track C) · glosses for all 900 gaming comments (C3) · THInC go/no-go passed (B1) · THInC retrained and predictions generated (B2–B4) · per-theory F1 and feature/contribution-shift artifacts generated (B5 analysis, report write-up pending).
 
 **Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table, including THInC (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
 
-**Waiting on:** THInC per-theory feature-shift analysis and write-up (B5) · accent-analysis and baseline write-ups (C4, C5) · report and slides.
+**Waiting on:** THInC per-theory write-up (B5) · accent-analysis and baseline write-ups (C4, C5) · report and slides.
 
 **Main-round agreement on `funny` is low:** Fleiss' κ 0.35 overall, below 0.6 in every community (r/DotA2 0.11). Decision: option (a), see A4.
 
@@ -181,6 +181,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - **Done when:** `gloss` rows for every gaming item in C3's file are added to both prediction files.
 
 - [ ] **B5. Per-theory analysis**
+  - **Status (Nov 30):** analysis artifacts are complete: `scripts/thinc_feature_shift.py` generated `results/theories.csv`, `results/thinc_feature_shift.csv`, `results/thinc_feature_shift_summary.json`, `results/thinc_feature_shift.png`, `results/thinc_theory_score_shift.csv`, and `results/thinc_contribution_shift.png`. The missing part is the short reading, hypothesis verdict, and per-theory report section.
   - **Done when:**
     - The per-theory F1 table (from A3) has a short reading.
     - There is a feature-shift comparison: for each theory's most important features, how their values or contributions on each gaming set differ from HaHackathon (e.g. standardized mean difference), shown in at least one figure.
