@@ -14,7 +14,11 @@ This is the single place that says what is left, who owns it, and what "done" me
 
 **Done (Brendon, Nov 30):** gold test set frozen (`data/final/testset.csv`, 1,496 items, 0 skipped) · main-round agreement report (`results/agreement_main.md`) · evaluation script and every results table, including THInC (`scripts/evaluate.py`, `results/`) · re-pilot command · data-section draft (`report/data_section.md`).
 
-**Waiting on:** THInC per-theory write-up (B5) · accent-analysis and baseline write-ups (C4, C5) · report and slides.
+**Done (Alex, Nov 30):** accent-analysis tables (`scripts/accent.py`: `results/human_f1.md`, `results/gloss_effects.md`, `results/error_pool.csv`) · baselines and accent-analysis drafts (`report/baselines.md`, `report/accent_analysis.md`).
+
+**Checked (Nov 30):** `evaluate.py --self-test` passes; rerunning `evaluate.py`, `agreement.py main` and `accent.py` reproduces every committed table exactly; all four prediction files have 3,396 rows, no NaN, and cover every labelled id.
+
+**Waiting on:** THInC per-theory write-up (B5) · review of the C4 and C5 drafts · shared report sections (R1) · presentation (R2) · README (H1).
 
 **Main-round agreement on `funny` is low:** Fleiss' κ 0.35 overall, below 0.6 in every community (r/DotA2 0.11). Decision: option (a), see A4.
 
@@ -277,7 +281,8 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - Deviations from the proposal are listed in one place: r/funny, pre-screened halves, timeline, and THInC fallback if it was used.
     - Limitations include: 2016 data only, no thread context, stripped punctuation, a small number of in-group items.
     - Every number in the text matches a file in `results/`.
-- [ ] **R2. Slides.** **Done when:** the deck covers the question, the data, the gap table, the per-theory result, the accent test and the takeaway, and each person presents their own track.
+- [ ] **R2. Presentation (5 minutes): a 5-slide deck and a script.** One slide per writeup section: Introduction (the problem, why it matters, what we do) · Background (prior systems, data, algorithms, how well they did) · Our approach (data, tools and algorithms, and why) · Our analysis (how we evaluate, results, why they matter) · Conclusions (what we learned, next steps, limitations). Start once the results are settled.
+  **Done when:** the five slides follow that order, cover the gap table, the per-theory result and the accent test, and the script fits in 5 minutes with each person presenting part of it.
 
 ---
 
