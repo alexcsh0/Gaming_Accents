@@ -102,6 +102,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - ✅ Track B and C both use a fixed 0.5 (see C1).
 - [x] **D6. Track owners.** Alex and Parmveer pick Track B or C.
   - ✅ Alex has Track C, Parmveer has Track B.
+- [x] **D7. THInC stays in (B1, Nov 30):** the full pipeline ran on 20 new gaming comments with no failures. The Llama-2 feature group was skipped as specified in the proposal.
 
 ---
 
@@ -181,7 +182,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
   - **Done when:** `gloss` rows for every gaming item in C3's file are added to both prediction files.
 
 - [ ] **B5. Per-theory analysis**
-  - **Status (Nov 30):** analysis artifacts are complete: `scripts/thinc_feature_shift.py` generated `results/theories.csv`, `results/thinc_feature_shift.csv`, `results/thinc_feature_shift_summary.json`, `results/thinc_feature_shift.png`, `results/thinc_theory_score_shift.csv`, and `results/thinc_contribution_shift.png`. The missing part is the short reading, hypothesis verdict, and per-theory report section.
+  - **Status (Nov 30):** analysis artifacts are complete: `scripts/evaluate.py` generated `results/theories.csv`; `scripts/thinc_feature_shift.py` generated `results/thinc_feature_shift.csv`, `results/thinc_feature_shift_summary.json`, `results/thinc_feature_shift.png`, `results/thinc_theory_score_shift.csv`, and `results/thinc_contribution_shift.png`. The missing part is the short reading, hypothesis verdict, and per-theory report section.
   - **Done when:**
     - The per-theory F1 table (from A3) has a short reading.
     - There is a feature-shift comparison: for each theory's most important features, how their values or contributions on each gaming set differ from HaHackathon (e.g. standardized mean difference), shown in at least one figure.
