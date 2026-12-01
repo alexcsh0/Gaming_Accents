@@ -244,6 +244,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - The file is announced to Track B.
 
 - [ ] **C4. Accent analysis: in-group split and gloss result**
+  - **Status (Nov 30):** drafted in `report/accent_analysis.md`, waiting for review. `scripts/accent.py` adds three tables: human agreement as F1 next to the detectors (`results/human_f1.md`), what the gloss does to the predictions (`results/gloss_effects.md`) and the comments all three detectors got wrong (`results/error_pool.csv`). Verdict: the accent is not missing knowledge. The loss isn't concentrated in in-group comments, and glosses win none of it back.
   - **Done when:**
     - The in-group split and gloss tables (from A3) each have a short reading: is the loss concentrated in in-group items, and does the gloss win back a significant part of it compared with the placebo on non-in-group items?
     - There is a one-paragraph verdict on "the accent is missing knowledge, not a different humour mechanism".
@@ -251,6 +252,7 @@ Each item has a recommendation so the meeting can just confirm it. Record the ou
     - This is written up as the accent-analysis section of the report.
 
 - [ ] **C5. Write-up: baselines section**
+  - **Status (Nov 30):** drafted in `report/baselines.md` (setup of RoBERTa, the zero-shot LLM and the gloss condition, plus the gap-table reading), waiting for review.
   - **Done when:** the report describes how both baselines were set up and has the gap-table reading: how large the drop is, for which detector and which community, and whether r/Jokes and r/funny behave like HaHackathon or like the gaming sets.
 
 ---
