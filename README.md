@@ -46,7 +46,8 @@ options.
 | 11 | `python scripts/thinc_train.py series`, then `train --variant normalized`; `python scripts/thinc_predict.py`; `python scripts/thinc_feature_shift.py` | `predictions/thinc*.csv`, `results/thinc_*` |
 | 12 | `python scripts/evaluate.py` | `results/` (main tables) |
 | 13 | `python scripts/accent.py` | `results/` (baseline and accent tables) |
+| 14 | `python scripts/extra_tables.py` | `results/` (pilot agreement, cleaning counts, THInC in-domain and shift tables) |
 
 Steps 4 and 5 rebuild the labelling sheets with empty labels, so don't rerun
 them once labelling has started. The outputs of steps 1–11 are committed, so
-steps 12 and 13 rebuild every results table from the repo alone in seconds.
+steps 12–14 rebuild every results table from the repo alone in seconds.

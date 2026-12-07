@@ -1,0 +1,7 @@
+step,r/leagueoflegends,r/DotA2,r/tf2,r/Jokes,r/funny
+Raw rows,149763,106696,47031,30174,134469
+Unique ids,3076,2163,945,605,2717
+Unique texts,2958,2061,869,588,2554
+"After removing deleted, bot and link-only items",2756,1760,807,560,2364
+6 to 35 words,1716,1076,513,337,1619
+Comments only (no post titles),1704,1061,502,296,1619
