@@ -1,0 +1,26 @@
+THInC environments (B1 check vs B2-B4 runs)
+
+B1 go/no-go (local, CPU)   [from results/thinc_b1_report.json]
+  python 3.11.9, numpy 1.23.5, pandas 1.5.3, torch 2.1.0+cpu,
+  transformers 4.35.0, tsfresh 0.20.2, spacy 3.7.2,
+  gensim 4.3.0, nltk 3.8.1
+
+B2-B5 (Google Colab, T4 GPU for the series step)   [python/pandas/numpy/interpret from
+results/thinc_b2_normalized.json; the rest from `pip list` on the Colab runtime]
+  python 3.13.16, numpy 2.4.6, pandas 2.2.3, interpret 0.7.8
+  torch 2.14.1+cu130
+  transformers 5.22.1
+  tsfresh 0.21.2
+  spacy 3.8.18
+  spacy-curated-transformers 0.3.1, curated-transformers 0.1.1
+  gensim 4.4.0
+  interpret-core 0.7.8
+  scikit-learn 1.6.1
+
+Not recorded: the en_core_web_trf version on Colab (spaCy 3.8 installs its 3.8.x model; the
+paper's requirements pin en_core_web_trf 3.7.3 with spaCy 3.7.2).
+
+Why Colab: a timing run of `thinc_train.py series --limit 30` on the laptop CPU took 13.8 min
+(including one-off model loading) and projected at most about 76.7 h for the 10,000 HaHackathon
+texts. The series for the 10,000 HaHackathon texts and the 2,097 distinct gaming texts were
+therefore computed on a Colab GPU, and the EBMs were trained on Colab as well.
